@@ -7,7 +7,12 @@
       "Bash(pnpm add *)",
       "Bash(git init *)",
       "Bash(git add *)",
-      "Bash(git commit -m 'chore: initialize Class2502 project *)"
+      "Bash(git commit -m 'chore: initialize Class2502 project *)",
+      "Bash(pnpm lint *)",
+      "Bash(npx eslint *)",
+      "Bash(pnpm build *)",
+      "Bash(timeout 10 pnpm dev)",
+      "Bash(git commit -m 'fix: ESLint flat config and Tailwind import *)"
     ]
   }
 }
