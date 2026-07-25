@@ -12,7 +12,8 @@
       "Bash(npx eslint *)",
       "Bash(pnpm build *)",
       "Bash(timeout 10 pnpm dev)",
-      "Bash(git commit -m 'fix: ESLint flat config and Tailwind import *)"
+      "Bash(git commit -m 'fix: ESLint flat config and Tailwind import *)",
+      "Bash(pnpm typecheck *)"
     ]
   }
 }
