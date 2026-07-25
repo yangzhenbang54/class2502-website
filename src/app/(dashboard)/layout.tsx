@@ -1,8 +1,8 @@
 import { getCurrentUser } from "@/lib/auth";
-import Link from "next/link";
-import { GraduationCap, LayoutDashboard, Bell, BookOpen, FileText, Users, Camera, Calendar, Folder, Settings, LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { logout } from "@/lib/actions/auth";
+import { GraduationCap, LayoutDashboard, Bell, BookOpen, FileText, Users, Camera, Calendar, Folder, Settings } from "lucide-react";
+import { NavLink } from "@/components/layout/nav-link";
+import { MobileNavLink } from "@/components/layout/mobile-nav-link";
+import { UserMenu } from "@/components/layout/user-menu";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "首页", icon: LayoutDashboard },
@@ -30,70 +30,47 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <span className="text-sm font-semibold">金工2502</span>
         </div>
 
-        {/* Navigation */}
+        {/* Navigation with active highlighting */}
         <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
           {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
-            >
-              <item.icon className="h-4 w-4" strokeWidth={1.5} />
-              {item.label}
-            </Link>
+            <NavLink key={item.href} {...item} />
           ))}
         </nav>
 
         {/* Admin link (role-gated) */}
         {(user?.role === "admin" || user?.role === "class_committee") && (
           <div className="border-t border-zinc-100 p-3">
-            <Link
-              href="/admin"
-              className="flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
-            >
-              <Settings className="h-4 w-4" strokeWidth={1.5} />
-              后台管理
-            </Link>
+            <NavLink href="/admin" label="后台管理" icon={Settings} />
           </div>
         )}
 
-        {/* User area */}
-        <div className="border-t border-zinc-200 p-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-xs font-medium text-zinc-600">
-              {user?.name?.charAt(0) ?? "?"}
+        {/* User area with dropdown */}
+        <div className="border-t border-zinc-200 p-3">
+          {user ? (
+            <UserMenu user={user} />
+          ) : (
+            <div className="flex items-center gap-3 p-2">
+              <div className="h-8 w-8 rounded-full bg-zinc-100" />
+              <div className="text-sm text-muted-foreground">未登录</div>
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="truncate text-sm font-medium">{user?.name ?? "未登录"}</p>
-              <p className="truncate text-xs text-muted-foreground">{user?.studentId ?? ""}</p>
-            </div>
-            <form action={logout}>
-              <Button variant="ghost" size="icon" className="h-8 w-8" title="退出登录">
-                <LogOut className="h-4 w-4" strokeWidth={1.5} />
-              </Button>
-            </form>
-          </div>
+          )}
         </div>
       </aside>
 
       {/* Main content */}
       <main className="flex-1 overflow-y-auto bg-zinc-50">
-        <div className="mx-auto max-w-[1400px] px-6 py-8">{children}</div>
+        <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6">{children}</div>
       </main>
 
-      {/* Mobile bottom nav placeholder — TASK-006 */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-zinc-200 bg-white px-2 lg:hidden">
+      {/* Mobile bottom nav */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-zinc-200 bg-white px-2 lg:hidden">
         {NAV_ITEMS.slice(0, 5).map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="flex flex-col items-center gap-0.5 text-xs text-zinc-500"
-          >
-            <item.icon className="h-5 w-5" strokeWidth={1.5} />
-            {item.label}
-          </Link>
+          <MobileNavLink key={item.href} {...item} />
         ))}
-      </div>
+      </nav>
+
+      {/* Mobile bottom padding */}
+      <div className="h-16 lg:hidden" />
     </div>
   );
 }
