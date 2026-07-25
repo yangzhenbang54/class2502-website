@@ -27,8 +27,8 @@ export interface ProfileData {
   phone: string | null;
   birthday: string | null;
   hometown: string | null;
-  hobbies: string[];
-  social_links: Record<string, string>;
+  hobbies: string[] | null;
+  social_links: Record<string, string> | null;
   created_at: string;
   updated_at: string;
 }

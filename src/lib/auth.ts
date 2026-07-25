@@ -5,7 +5,13 @@
  * Server Components and Server Actions to get the current user context.
  */
 import { createClient } from "@/lib/supabase/server";
+import type { Database } from "@/types/database";
 import type { CurrentUser } from "@/types/api";
+
+// --- Internal table row types (derived from Database for explicit typing) ---
+type StudentRow = Database["public"]["Tables"]["students"]["Row"];
+type RoleRow = Database["public"]["Tables"]["roles"]["Row"];
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 
 /**
  * Get the current authenticated user with role and profile.
@@ -29,39 +35,35 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       .select("*")
       .eq("id", user.id)
       .single();
-
-    if (!student) return null;
+    const s = student as StudentRow | null;
+    if (!s) return null;
 
     // Step 3: Get role
     const { data: role } = await supabase
       .from("roles")
       .select("slug, name, permission_level")
-      .eq("id", student["role_id"])
+      .eq("id", s.role_id)
       .single();
+    const r = role as Pick<RoleRow, "slug" | "name" | "permission_level"> | null;
 
     // Step 4: Get profile
     const { data: profile } = await supabase
       .from("profiles")
       .select("*")
-      .eq("student_id", student["id"])
+      .eq("student_id", s.id)
       .maybeSingle();
-
-    const roleData = role as Record<string, unknown> | null;
-    const roleSlug = (roleData?.["slug"] as string) || "student";
-    const roleName = (roleData?.["name"] as string) || "学生";
-    const permissionLevel = (roleData?.["permission_level"] as number) || 1;
-    const studentData = student as Record<string, unknown>;
+    const p = profile as ProfileRow | null;
 
     return {
-      id: studentData["id"] as string,
-      studentId: studentData["student_id"] as string,
-      name: studentData["name"] as string,
-      email: (studentData["email"] as string) || "",
-      avatarUrl: studentData["avatar_url"] as string | null,
-      role: roleSlug as CurrentUser["role"],
-      roleName,
-      permissionLevel,
-      profile: profile as CurrentUser["profile"] | null,
+      id: s.id,
+      studentId: s.student_id,
+      name: s.name,
+      email: s.email,
+      avatarUrl: s.avatar_url,
+      role: (r?.slug as CurrentUser["role"]) ?? "student",
+      roleName: r?.name ?? "学生",
+      permissionLevel: r?.permission_level ?? 1,
+      profile: p ?? null,
     };
   } catch {
     return null;
