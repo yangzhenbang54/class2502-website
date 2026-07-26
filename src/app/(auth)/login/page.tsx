@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AnimatedBorder } from "@/components/ui/animated-border";
 import { login } from "@/lib/actions/auth";
 import type { ActionResult } from "@/types/api";
 
@@ -30,7 +31,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200/60 bg-white p-8 shadow-sm">
+        <AnimatedBorder>
           <form action={action} className="flex flex-col gap-5">
             <div className="flex flex-col gap-2">
               <label htmlFor="studentId" className="text-sm font-medium text-zinc-700">学号</label>
@@ -52,7 +53,7 @@ export default function LoginPage() {
 
             <p className="text-center text-xs text-zinc-400">忘记密码? 联系管理员重置</p>
           </form>
-        </div>
+        </AnimatedBorder>
 
         <p className="mt-8 text-center text-xs text-zinc-400">数字班级平台</p>
       </div>

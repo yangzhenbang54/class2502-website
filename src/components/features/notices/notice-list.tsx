@@ -1,5 +1,6 @@
 import { NoticeCard } from "./notice-card";
 import { EmptyState } from "@/components/common/empty-state";
+import { AnimatedList } from "@/components/layout/animated-list";
 import { Bell } from "lucide-react";
 import type { NoticeListItem } from "@/lib/queries/notices";
 
@@ -15,10 +16,10 @@ export function NoticeList({ notices }: NoticeListProps) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <AnimatedList className="flex flex-col gap-3">
       {notices.map((notice) => (
         <NoticeCard key={notice.id} notice={notice} />
       ))}
-    </div>
+    </AnimatedList>
   );
 }

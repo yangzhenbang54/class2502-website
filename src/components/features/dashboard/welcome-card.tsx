@@ -1,4 +1,5 @@
 import type { CurrentUser } from "@/types/api";
+import { AnimatedCard } from "@/components/ui/animated-card";
 
 interface WelcomeCardProps { user: CurrentUser; }
 
@@ -8,7 +9,7 @@ export function WelcomeCard({ user }: WelcomeCardProps) {
   const roleLabel = user.role === "admin" ? "管理员" : user.role === "class_committee" ? "班委" : "同学";
 
   return (
-    <div className="flex items-center justify-between rounded-2xl border border-zinc-200/60 bg-white p-6 shadow-sm">
+    <AnimatedCard glowColor="rgba(59,130,246,0.08)" className="flex items-center justify-between p-6">
       <div className="flex items-center gap-4">
         <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-base font-semibold text-primary">{user.name.charAt(0)}</div>
         <div>
@@ -19,6 +20,6 @@ export function WelcomeCard({ user }: WelcomeCardProps) {
       <div className="hidden text-sm text-zinc-400 sm:block">
         {new Date().toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric", weekday: "long" })}
       </div>
-    </div>
+    </AnimatedCard>
   );
 }

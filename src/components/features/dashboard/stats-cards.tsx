@@ -1,5 +1,6 @@
 import { Users, BookOpen, Bell, Calendar } from "lucide-react";
 import type { DashboardStats } from "@/lib/queries/dashboard";
+import { AnimatedCard } from "@/components/ui/animated-card";
 
 interface StatsCardsProps { stats: DashboardStats; }
 
@@ -14,7 +15,7 @@ export function StatsCards({ stats }: StatsCardsProps) {
   return (
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       {STAT_ITEMS.map(({ key, label, icon: Icon }) => (
-        <div key={key} className="flex items-center gap-4 rounded-2xl border border-zinc-200/60 bg-white p-5 shadow-sm">
+        <AnimatedCard key={key} className="flex items-center gap-4 p-5" glowColor="rgba(59,130,246,0.06)">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100">
             <Icon className="h-5 w-5 text-zinc-500" strokeWidth={1.5} />
           </div>
@@ -22,7 +23,7 @@ export function StatsCards({ stats }: StatsCardsProps) {
             <p className="text-2xl font-semibold tabular-nums text-zinc-900">{stats[key]}</p>
             <p className="text-xs font-medium text-zinc-500">{label}</p>
           </div>
-        </div>
+        </AnimatedCard>
       ))}
     </div>
   );
