@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireAuth, requireRole } from "@/lib/auth";
-import { sanitizeFileName, isBannedExtension, isAllowedMime } from "@/lib/validations/files";
+import { sanitizeFileName, safeStorageExtension, isBannedExtension, isAllowedMime } from "@/lib/validations/files";
 import type { ActionResult } from "@/types/api";
 
 function getTrustedMime(magic: string, declared: string): string | null {
@@ -33,9 +33,9 @@ export async function prepareFileUpload(fileName: string, fileSize: number, file
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { success: false, error: { code: "AUTH_REQUIRED", message: "请先登录" } };
 
-    const safeName = sanitizeFileName(fileName);
+    const ext = safeStorageExtension(fileName);
     const now = new Date();
-    const storagePath = `${user.id}/${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}/${safeName}`;
+    const storagePath = `${user.id}/${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}.${ext}`;
     return { success: true, data: { storagePath, bucket: "files" } };
   } catch (e) { console.error("[prepareFileUpload]", e); return { success: false, error: { code: "DATABASE_ERROR", message: "准备上传失败" } }; }
 }

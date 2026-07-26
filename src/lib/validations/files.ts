@@ -42,6 +42,16 @@ export function sanitizeFileName(name: string): string {
     .substring(0, 200);
 }
 
+/**
+ * Generate an ASCII-only file extension for Storage object keys.
+ * Strips non-ASCII characters and limits to 10 chars.
+ */
+export function safeStorageExtension(fileName: string): string {
+  const raw = fileName.split(".").pop() ?? "bin";
+  const ascii = raw.replace(/[^a-z0-9]/gi, "").toLowerCase();
+  return ascii.slice(0, 10) || "bin";
+}
+
 export function isBannedExtension(name: string): boolean {
   const ext = name.split(".").pop()?.toLowerCase() ?? "";
   return BANNED_EXTENSIONS.includes(ext as typeof BANNED_EXTENSIONS[number]);

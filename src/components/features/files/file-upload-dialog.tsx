@@ -28,7 +28,10 @@ export function FileUploadDialog() {
       .from(prep.data.bucket)
       .upload(prep.data.storagePath, file, { upsert: false, contentType: file.type });
 
-    if (uploadError) { setError("文件上传失败，请重试"); setStep("select"); return; }
+    if (uploadError) {
+      console.error("[files/direct-upload]", { status: uploadError["statusCode"], name: uploadError.name, message: uploadError.message });
+      setError(`上传失败：${uploadError.message || "请重试"}`); setStep("select"); return;
+    }
 
     // Step 3: Finalize — Server Action verifies + inserts DB record
     const fin = await finalizeFileUpload(prep.data.storagePath, file.name, file.type, file.size, "other", "/");
