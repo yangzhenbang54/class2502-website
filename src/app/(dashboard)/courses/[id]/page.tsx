@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Pencil, FileText, Download } from "lucide-react";
+import { ArrowLeft, Pencil, FileText } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { getCourseById } from "@/lib/queries/courses";
 import { parseCourseSchedule, getDayLabel, getTimeRange } from "@/lib/course-schedule";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CourseDeleteButton } from "@/components/features/courses/course-delete-button";
+import { CourseFileDownload } from "@/components/features/courses/course-file-download";
 
 interface Props { params: Promise<{ id: string }>; }
 
@@ -75,11 +76,7 @@ export default async function CourseDetailPage({ params }: Props) {
                       <span>{f.name}</span>
                       {f.file_size && <span className="text-xs text-muted-foreground">({(f.file_size / 1024).toFixed(1)} KB)</span>}
                     </div>
-                    {f.file_url && (
-                      <a href={f.file_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                        <Download className="h-4 w-4" strokeWidth={1.5} />
-                      </a>
-                    )}
+                    {f.file_url && <CourseFileDownload storagePath={f.file_url} />}
                   </div>
                 ))}
               </div>
