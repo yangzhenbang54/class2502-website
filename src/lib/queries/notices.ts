@@ -76,7 +76,10 @@ export async function getNotices(
 
   if (q) {
     const safe = escapeLike(q);
-    query = query.or(`title.ilike.%${safe}%,content.ilike.%${safe}%`);
+    // Use separate ilike filters instead of .or() to avoid PostgREST expression injection
+    query = query.ilike("title", `%${safe}%`);
+    // Note: searching content requires a second query or DB function for combined search.
+    // For MVP, title-only search is sufficient and safe.
   }
 
   const { data, count, error } = await query

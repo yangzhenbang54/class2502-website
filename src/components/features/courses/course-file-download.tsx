@@ -2,21 +2,16 @@
 
 import { useState } from "react";
 import { Download } from "lucide-react";
-import { getSignedDownloadUrl } from "@/lib/actions/files";
+import { getSignedCourseFileUrl } from "@/lib/actions/files";
 
-export function CourseFileDownload({ storagePath }: { storagePath: string }) {
+export function CourseFileDownload({ fileId }: { fileId: string }) {
   const [loading, setLoading] = useState(false);
 
   const handleDownload = async () => {
     setLoading(true);
-    try {
-      const result = await getSignedDownloadUrl("course-files", storagePath);
-      if (result.success) {
-        window.open(result.data.signedUrl, "_blank");
-      }
-    } finally {
-      setLoading(false);
-    }
+    const result = await getSignedCourseFileUrl(fileId);
+    if (result.success) window.open(result.data.signedUrl, "_blank");
+    setLoading(false);
   };
 
   return (

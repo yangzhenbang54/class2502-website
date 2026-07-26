@@ -3,7 +3,7 @@
 import { Download, Trash2 } from "lucide-react";
 import { FileTypeIcon } from "./file-type-icon";
 import { formatFileSize } from "@/lib/validations/files";
-import { getSignedDownloadUrl } from "@/lib/actions/files";
+import { getSignedFileUrl } from "@/lib/actions/files";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import type { FileListItem } from "@/lib/queries/files";
@@ -19,14 +19,9 @@ export function FileRow({ file, canDelete, onDelete }: FileRowProps) {
 
   const handleDownload = async () => {
     setDownloading(true);
-    try {
-      const result = await getSignedDownloadUrl("files", file.file_url);
-      if (result.success) {
-        window.open(result.data.signedUrl, "_blank");
-      }
-    } finally {
-      setDownloading(false);
-    }
+    const result = await getSignedFileUrl(file.id);
+    if (result.success) window.open(result.data.signedUrl, "_blank");
+    setDownloading(false);
   };
 
   return (

@@ -76,7 +76,7 @@ export default async function CourseDetailPage({ params }: Props) {
                       <span>{f.name}</span>
                       {f.file_size && <span className="text-xs text-muted-foreground">({(f.file_size / 1024).toFixed(1)} KB)</span>}
                     </div>
-                    {f.file_url && <CourseFileDownload storagePath={f.file_url} />}
+                    {f.file_url && <CourseFileDownload fileId={f.id} />}
                   </div>
                 ))}
               </div>
