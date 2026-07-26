@@ -6,6 +6,24 @@ import { requireAuth, requireRole } from "@/lib/auth";
 import { sanitizeFileName, isBannedExtension, isAllowedMime } from "@/lib/validations/files";
 import type { ActionResult } from "@/types/api";
 
+/** Magic bytes → trusted MIME type. Only returns a value if magic bytes match the declared type. */
+function getTrustedMime(magic: string, declared: string): string | null {
+  const signatures: Record<string, string[]> = {
+    "ffd8ff": ["image/jpeg"],
+    "89504e47": ["image/png"],
+    "52494646": ["image/webp"],
+    "25504446": ["application/pdf"],
+    "d0cf11e0": ["application/msword", "application/vnd.ms-excel", "application/vnd.ms-powerpoint"],
+    "504b0304": ["application/zip", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.openxmlformats-officedocument.presentationml.presentation"],
+  };
+  const mimes = signatures[magic.substring(0, 6)] ?? signatures[magic.substring(0, 8)];
+  if (!mimes) return null;
+  // Magic bytes may match a family (e.g. ZIP-based Office files). Trust if declared falls within the family.
+  if (mimes.includes(declared)) return declared;
+  if (mimes.length === 1 && mimes[0] === "application/zip" && declared.includes("officedocument")) return declared;
+  return null;
+}
+
 type MutateResult = Promise<{ error: Error | null }>;
 
 async function updateRow(table: string, id: string, data: Record<string, unknown>) {
@@ -74,13 +92,33 @@ export async function finalizeFileUpload(
 
     const supabase = await createClient();
 
-    // Verify the storage object exists (was uploaded by client)
+    // Verify storage object exists + validate on server side
     const { data: obj, error: statError } = await supabase.storage
       .from("files")
       .createSignedUrl(storagePath, 10);
 
     if (statError || !obj) {
       return { success: false, error: { code: "STORAGE_ERROR", message: "文件未上传成功，请重试" } };
+    }
+
+    // Download a small head to verify content
+    const { data: headData, error: headError } = await supabase.storage
+      .from("files")
+      .download(storagePath);
+
+    if (headError || !headData) {
+      await supabase.storage.from("files").remove([storagePath]);
+      return { success: false, error: { code: "STORAGE_ERROR", message: "无法验证文件内容" } };
+    }
+
+    // Verify magic bytes (first 4 bytes)
+    const head = new Uint8Array(await headData.arrayBuffer());
+    const magic = Array.from(head.slice(0, 8)).map((b) => b.toString(16).padStart(2, "0")).join("");
+
+    const trustedType = getTrustedMime(magic, fileType);
+    if (!trustedType) {
+      await supabase.storage.from("files").remove([storagePath]);
+      return { success: false, error: { code: "FILE_TYPE_NOT_ALLOWED", message: "文件内容与声明的类型不符" } };
     }
 
     const safeName = sanitizeFileName(originalName);

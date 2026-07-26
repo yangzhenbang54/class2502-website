@@ -31,13 +31,14 @@ CREATE POLICY "Authenticated users can download files"
     AND auth.role() = 'authenticated'
   );
 
--- INSERT: committee and admin can upload
+-- INSERT: committee/admin only to their own user directory
 CREATE POLICY "Committee and admin can upload files"
   ON storage.objects FOR INSERT
   WITH CHECK (
     bucket_id = 'files'
     AND auth.role() = 'authenticated'
     AND public.is_committee_or_admin()
+    AND (storage.foldername(name))[1] = auth.uid()::text
   );
 
 -- DELETE: uploader or admin can delete
