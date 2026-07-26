@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { resetStudentPassword } from "@/lib/actions/admin";
+import { resetStudentPassword } from "@/lib/admin/audit";
 
 export function ResetPasswordButton({ studentId }: { studentId: string }) {
   const [state, action, pending] = useActionState(resetStudentPassword, null);

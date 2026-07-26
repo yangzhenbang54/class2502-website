@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { updateStudentRole } from "@/lib/actions/admin";
+import { updateStudentRole } from "@/lib/admin/audit";
 import type { ActionResult } from "@/types/api";
 
 export function RoleSelect({ studentId, currentRole }: { studentId: string; currentRole: string }) {
