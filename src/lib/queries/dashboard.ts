@@ -48,7 +48,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     supabase.from("students").select("id", { count: "exact", head: true }).eq("is_active", true),
     supabase.from("courses").select("id", { count: "exact", head: true }).is("deleted_at", null),
     supabase.from("notices").select("id", { count: "exact", head: true }).eq("is_published", true).is("deleted_at", null),
-    supabase.from("activities").select("id", { count: "exact", head: true }).eq("status", "open").is("deleted_at", null),
+    supabase.from("activities").select("id", { count: "exact", head: true }).in("status", ["open", "ongoing"]).is("deleted_at", null),
   ];
 
   const [students, courses, notices, activities] = await Promise.all(queries);
@@ -95,16 +95,34 @@ export async function getUpcomingActivities(): Promise<ActivitySummary[]> {
 }
 
 /**
- * Fetch today's courses based on schedule day_of_week.
- * Falls back to all active courses if schedule parsing is needed in future.
+ * Fetch courses scheduled for today.
+ *
+ * The schedule JSONB field has shape: { day_of_week: 1-7, start_period, end_period, weeks }.
+ * 1 = Monday, 7 = Sunday. Falls back to all active courses
+ * if no courses match today's schedule.
  */
 export async function getTodayCourses(): Promise<CourseSummary[]> {
   const supabase = await createClient();
+  const today = new Date().getDay(); // 0=Sun → map to 7, 1=Mon→1
+  const dayOfWeek = today === 0 ? 7 : today;
+
+  // Filter courses where schedule->>'day_of_week' matches today
   const { data } = await supabase
+    .from("courses")
+    .select("id, name, teacher, classroom, schedule, color")
+    .is("deleted_at", null)
+    .filter("schedule->>day_of_week", "eq", String(dayOfWeek))
+    .order("sort_order", { ascending: true });
+
+  const courses = (data as CourseSummary[] | null) ?? [];
+  if (courses.length > 0) return courses;
+
+  // Fallback: if no courses match today's schedule, return all active courses
+  const { data: all } = await supabase
     .from("courses")
     .select("id, name, teacher, classroom, schedule, color")
     .is("deleted_at", null)
     .order("sort_order", { ascending: true });
 
-  return (data as CourseSummary[] | null) ?? [];
+  return (all as CourseSummary[] | null) ?? [];
 }
