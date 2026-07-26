@@ -1,19 +1,15 @@
-import { getCurrentUser } from "@/lib/auth";
 import {
   getDashboardStats,
   getRecentNotices,
   getUpcomingActivities,
   getTodayCourses,
 } from "@/lib/queries/dashboard";
-import { WelcomeCard } from "@/components/features/dashboard/welcome-card";
 import { StatsCards } from "@/components/features/dashboard/stats-cards";
 import { RecentNotices } from "@/components/features/dashboard/recent-notices";
 import { UpcomingActivities } from "@/components/features/dashboard/upcoming-activities";
 import { TodayCourses } from "@/components/features/dashboard/today-courses";
 
 export default async function DashboardPage() {
-  const user = await getCurrentUser();
-
   const [stats, notices, activities, courses] = await Promise.all([
     getDashboardStats(),
     getRecentNotices(),
@@ -23,7 +19,6 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-10">
-      {user && <WelcomeCard user={user} />}
       <StatsCards stats={stats} />
 
       <section className="space-y-4">
