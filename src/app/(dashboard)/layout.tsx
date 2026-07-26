@@ -35,14 +35,18 @@ export default async function DashboardLayout({ children }: { children: React.Re
         {/* Navigation with active highlighting */}
         <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
           {NAV_ITEMS.map((item) => (
-            <NavLink key={item.href} {...item} />
+            <NavLink key={item.href} href={item.href} label={item.label}>
+              <item.icon className="h-4 w-4" strokeWidth={1.5} />
+            </NavLink>
           ))}
         </nav>
 
         {/* Admin link (role-gated) */}
         {(user?.role === "admin" || user?.role === "class_committee") && (
           <div className="border-t border-zinc-100 p-3">
-            <NavLink href="/admin" label="后台管理" icon={Settings} />
+            <NavLink href="/admin" label="后台管理">
+              <Settings className="h-4 w-4" strokeWidth={1.5} />
+            </NavLink>
           </div>
         )}
 
@@ -67,7 +71,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
       {/* Mobile bottom nav */}
       <nav className="fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-zinc-200 bg-white px-2 lg:hidden">
         {NAV_ITEMS.slice(0, 5).map((item) => (
-          <MobileNavLink key={item.href} {...item} />
+          <MobileNavLink key={item.href} href={item.href} label={item.label}>
+            <item.icon className="h-5 w-5" strokeWidth={1.5} />
+          </MobileNavLink>
         ))}
       </nav>
 

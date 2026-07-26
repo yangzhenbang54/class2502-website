@@ -3,15 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import type { LucideIcon } from "lucide-react";
 
 interface MobileNavLinkProps {
   href: string;
   label: string;
-  icon: LucideIcon;
+  children: React.ReactNode;
 }
 
-export function MobileNavLink({ href, label, icon: Icon }: MobileNavLinkProps) {
+export function MobileNavLink({ href, label, children }: MobileNavLinkProps) {
   const pathname = usePathname();
   const isActive = pathname === href || (href !== "/dashboard" && pathname.startsWith(href));
 
@@ -23,7 +22,7 @@ export function MobileNavLink({ href, label, icon: Icon }: MobileNavLinkProps) {
         isActive ? "text-primary" : "text-zinc-500"
       )}
     >
-      <Icon className="h-5 w-5" strokeWidth={1.5} />
+      {children}
       <span>{label}</span>
     </Link>
   );

@@ -3,15 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import type { LucideIcon } from "lucide-react";
 
 interface NavLinkProps {
   href: string;
   label: string;
-  icon: LucideIcon;
+  children: React.ReactNode;
 }
 
-export function NavLink({ href, label, icon: Icon }: NavLinkProps) {
+export function NavLink({ href, label, children }: NavLinkProps) {
   const pathname = usePathname();
   const isActive = pathname === href || (href !== "/dashboard" && pathname.startsWith(href));
 
@@ -25,7 +24,7 @@ export function NavLink({ href, label, icon: Icon }: NavLinkProps) {
           : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
       )}
     >
-      <Icon className="h-4 w-4" strokeWidth={1.5} />
+      {children}
       {label}
     </Link>
   );
