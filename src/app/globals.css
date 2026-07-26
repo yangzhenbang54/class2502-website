@@ -4,80 +4,72 @@
 
 @layer base {
   :root {
-    --background: 0 0% 98%;
-    --foreground: 240 6% 10%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 6% 10%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 6% 10%;
-    --primary: 221 83% 53%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 5% 96%;
-    --secondary-foreground: 240 6% 10%;
-    --muted: 240 5% 96%;
-    --muted-foreground: 240 4% 46%;
-    --accent: 240 5% 96%;
-    --accent-foreground: 240 6% 10%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 240 5% 84%;
-    --input: 240 5% 84%;
-    --ring: 221 83% 53%;
-    --success: 142 71% 36%;
-    --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 100%;
-    --info: 199 89% 48%;
-    --info-foreground: 0 0% 100%;
-    --radius: 16px;
-  }
+    --bg: #070A10;
+    --bg-raised: #0C111A;
+    --bg-elevated: #111824;
+    --glass: rgba(17, 24, 36, 0.62);
+    --glass-strong: rgba(20, 27, 40, 0.82);
+    --glass-hover: rgba(28, 37, 53, 0.78);
+    --glass-border: rgba(255, 255, 255, 0.09);
+    --glass-border-strong: rgba(255, 255, 255, 0.15);
+    --text: #F3F5F8;
+    --text-secondary: #A8B1C0;
+    --text-muted: #6F7A8C;
+    --accent: #D5894A;
+    --accent-hover: #E39A5C;
+    --accent-soft: rgba(213, 137, 74, 0.14);
+    --accent-border: rgba(213, 137, 74, 0.34);
+    --blue: #6688FF;
+    --blue-soft: rgba(102, 136, 255, 0.14);
+    --success: #47BA9A;
+    --warning: #E1A94A;
+    --danger: #EC6A73;
 
-  .dark {
-    --background: 0 0% 4%;
-    --foreground: 0 0% 98%;
-    --card: 240 6% 10%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 6% 10%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 221 83% 53%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 4% 16%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 4% 16%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 240 4% 16%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 72% 51%;
+    --background: 220 25% 3%;
+    --foreground: 220 10% 96%;
+    --card: 220 20% 6%;
+    --card-foreground: 220 10% 96%;
+    --popover: 220 20% 8%;
+    --popover-foreground: 220 10% 96%;
+    --primary: 28 65% 56%;
+    --primary-foreground: 220 25% 5%;
+    --secondary: 220 15% 12%;
+    --secondary-foreground: 220 10% 90%;
+    --muted: 220 15% 12%;
+    --muted-foreground: 220 10% 60%;
+    --accent: 28 65% 56%;
+    --accent-foreground: 220 25% 5%;
+    --destructive: 356 70% 55%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 4% 16%;
-    --input: 240 4% 16%;
-    --ring: 221 83% 53%;
-    --success: 142 71% 36%;
+    --border: 220 15% 14%;
+    --input: 220 15% 14%;
+    --ring: 28 65% 56%;
+    --success: 164 55% 50%;
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
+    --warning: 38 75% 55%;
     --warning-foreground: 0 0% 100%;
-    --info: 199 89% 48%;
+    --info: 225 60% 65%;
     --info-foreground: 0 0% 100%;
+    --radius: 12px;
   }
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
-
+  * { @apply border-border; }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-[#070A10] text-[#F3F5F8] antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
-
-  :focus-visible {
-    @apply outline-none ring-2 ring-ring ring-offset-2;
-  }
+  :focus-visible { @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-[#070A10]; }
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+  .text-balance { text-wrap: balance; }
+  .glass { background: rgba(17,24,36,0.62); border: 1px solid rgba(255,255,255,0.09); backdrop-filter: blur(18px) saturate(125%); -webkit-backdrop-filter: blur(18px) saturate(125%); }
+  .glass-strong { background: rgba(20,27,40,0.82); border: 1px solid rgba(255,255,255,0.15); backdrop-filter: blur(18px) saturate(125%); }
+  .cursor-target { cursor: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
