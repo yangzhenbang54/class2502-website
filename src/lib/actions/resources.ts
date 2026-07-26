@@ -24,27 +24,32 @@ async function rpcDownload(resourceId: string): Promise<void> {
   await (supabase.rpc as unknown as (fn: string, args: Record<string, unknown>) => Promise<unknown>)("record_resource_download", { p_resource_id: resourceId });
 }
 
-// Generate resource access: signed URL for storage files, URL for external links
-export async function prepareResourceAccess(resourceId: string): Promise<ActionResult<{ type: "storage"; signedUrl: string } | { type: "external"; url: string }>> {
+// Generate resource access: signed URL for storage, raw URL for external
+type ResourceAccess = { type: "storage"; signedUrl: string } | { type: "external"; url: string };
+
+export async function prepareResourceAccess(resourceId: string): Promise<ActionResult<ResourceAccess>> {
   try {
     await requireAuth();
     const supabase = await createClient();
 
     const { data: resource } = await (supabase.from("resources") as ReturnType<typeof supabase.from>)
-      .select("file_url, file_type").eq("id", resourceId).is("deleted_at", null).single() as unknown as { data: { file_url: string | null; file_type: string | null } | null };
+      .select("file_url").eq("id", resourceId).is("deleted_at", null).single() as unknown as { data: { file_url: string | null } | null };
     if (!resource) return { success: false, error: { code: "NOT_FOUND", message: "资源不存在" } };
 
     // Atomic download count
     await rpcDownload(resourceId).catch(() => {});
 
-    if (resource.file_url) {
-      // Storage file: generate signed URL (resources bucket)
-      const { data, error } = await supabase.storage.from("resources").createSignedUrl(resource.file_url, 60);
-      if (error || !data?.signedUrl) return { success: false, error: { code: "STORAGE_ERROR", message: "无法生成下载链接" } };
-      return { success: true, data: { type: "storage", signedUrl: data.signedUrl } };
+    if (!resource.file_url) return { success: false, error: { code: "NOT_FOUND", message: "该资源没有可访问的链接" } };
+
+    // External URL (http/https)
+    if (resource.file_url.startsWith("http://") || resource.file_url.startsWith("https://")) {
+      return { success: true, data: { type: "external", url: resource.file_url } };
     }
 
-    return { success: false, error: { code: "NOT_FOUND", message: "该资源没有可下载的文件" } };
+    // Storage path → signed URL
+    const { data, error } = await supabase.storage.from("resources").createSignedUrl(resource.file_url, 60);
+    if (error || !data?.signedUrl) return { success: false, error: { code: "STORAGE_ERROR", message: "无法生成下载链接" } };
+    return { success: true, data: { type: "storage", signedUrl: data.signedUrl } };
   } catch (e) {
     console.error("[prepareResourceAccess]", e);
     return { success: false, error: { code: "DATABASE_ERROR", message: "操作失败" } };
