@@ -1,0 +1,41 @@
+<h2>Active 态高亮方式</h2>
+<p class="subtitle">去掉分割线后，active 项怎么突出？三种风格选一个</p>
+
+<div class="options">
+  <div class="option" data-choice="pill-bg" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Pill 背景块</h3>
+      <p>Active 项有一块圆角 pill 背景，像一粒胶囊浮在列表中。干净、现代。</p>
+      <div style="background:#0A0F18;border-radius:10px;padding:12px;margin-top:8px;">
+        <div style="display:flex;align-items:center;gap:16px;padding:20px 20px;color:#6F7A8C;font-size:15px;">🏠 首页</div>
+        <div style="display:flex;align-items:center;gap:16px;padding:20px 20px;background:rgba(255,255,255,0.08);color:#F3F5F8;font-size:15px;border-radius:14px;margin:0 8px;font-weight:500;">📖 课程</div>
+        <div style="display:flex;align-items:center;gap:16px;padding:20px 20px;color:#6F7A8C;font-size:15px;">📄 学习资源</div>
+      </div>
+    </div>
+  </div>
+  <div class="option" data-choice="accent-bar" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>左侧 Accent 竖线</h3>
+      <p>保留当前的左侧强调线风格，但更粗更明显（3px），去掉背景色，极简利落。</p>
+      <div style="background:#0A0F18;border-radius:10px;padding:12px;margin-top:8px;">
+        <div style="display:flex;align-items:center;gap:16px;padding:20px 20px;color:#6F7A8C;font-size:15px;">🏠 首页</div>
+        <div style="display:flex;align-items:center;gap:16px;padding:20px 20px;color:#F3F5F8;font-size:15px;font-weight:500;border-left:3px solid #D5894A;margin-left:4px;">📖 课程</div>
+        <div style="display:flex;align-items:center;gap:16px;padding:20px 20px;color:#6F7A8C;font-size:15px;">📄 学习资源</div>
+      </div>
+    </div>
+  </div>
+  <div class="option" data-choice="both" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Pill + 左侧竖线 组合</h3>
+      <p>Pill 背景 + 左侧 accent 竖线同时存在。层次最丰富，视觉定位最强。</p>
+      <div style="background:#0A0F18;border-radius:10px;padding:12px;margin-top:8px;">
+        <div style="display:flex;align-items:center;gap:16px;padding:20px 20px;color:#6F7A8C;font-size:15px;">🏠 首页</div>
+        <div style="display:flex;align-items:center;gap:16px;padding:20px 20px;background:rgba(255,255,255,0.08);color:#F3F5F8;font-size:15px;border-radius:0 14px 14px 0;margin:0 8px;font-weight:500;border-left:3px solid #D5894A;">📖 课程</div>
+        <div style="display:flex;align-items:center;gap:16px;padding:20px 20px;color:#6F7A8C;font-size:15px;">📄 学习资源</div>
+      </div>
+    </div>
+  </div>
+</div>

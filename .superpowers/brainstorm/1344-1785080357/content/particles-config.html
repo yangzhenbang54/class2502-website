@@ -1,0 +1,60 @@
+<h2>粒子背景配置</h2>
+<p class="subtitle">侧边栏粒子氛围怎么调？两个维度确认</p>
+
+<div class="section">
+  <h3>色彩方案</h3>
+  <div class="options">
+    <div class="option" data-choice="brand-warm" onclick="toggleSelect(this)">
+      <div class="letter">A</div>
+      <div class="content">
+        <h3>品牌暖色调</h3>
+        <p>铜色 #D5894A + 暖白 #F3F5F8。温暖、有质感，和 accent 色呼应为一体。</p>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <div style="width:32px;height:32px;border-radius:50%;background:#D5894A;"></div>
+          <div style="width:32px;height:32px;border-radius:50%;background:#F3F5F8;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="option" data-choice="brand-mixed" onclick="toggleSelect(this)">
+      <div class="letter">B</div>
+      <div class="content">
+        <h3>品牌混合色</h3>
+        <p>铜色 + 蓝色 + 白色。色彩更丰富，粒子层次感更强。</p>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <div style="width:32px;height:32px;border-radius:50%;background:#D5894A;"></div>
+          <div style="width:32px;height:32px;border-radius:50%;background:#6688FF;"></div>
+          <div style="width:32px;height:32px;border-radius:50%;background:#FFFFFF;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>粒子密度 & 速度</h3>
+  <div class="options">
+    <div class="option" data-choice="subtle" onclick="toggleSelect(this)">
+      <div class="letter">S</div>
+      <div class="content">
+        <h3>克制 — 若隐若现</h3>
+        <p>60 粒子 · speed 0.03 · alpha 透明 · 几乎不察觉，只是让背景不"死黑"</p>
+      </div>
+    </div>
+    <div class="option" data-choice="medium" onclick="toggleSelect(this)">
+      <div class="letter">M</div>
+      <div class="content">
+        <h3>适中 — 有存在感</h3>
+        <p>100 粒子 · speed 0.06 · alpha 透明 · 能感知到缓慢流动的氛围</p>
+      </div>
+    </div>
+    <div class="option" data-choice="rich" onclick="toggleSelect(this)">
+      <div class="letter">R</div>
+      <div class="content">
+        <h3>浓郁 — 星空感</h3>
+        <p>150 粒子 · speed 0.08 · alpha 透明 · 明显的粒子氛围，更有视觉冲击力</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p style="margin-top:16px;color:#A1A1AA;font-size:13px;">👆 两个维度各选一个（色彩 + 密度），也可多选我帮你组合。</p>

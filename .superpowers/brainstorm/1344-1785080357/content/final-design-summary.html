@@ -1,0 +1,71 @@
+<h2>最终设计方案汇总</h2>
+<p class="subtitle">OptionWheel 轮盘导航改造 — 全部确认项一览</p>
+
+<div class="section">
+  <div class="mockup">
+    <div class="mockup-header">改造后的侧边栏效果（示意）</div>
+    <div class="mockup-body" style="background:#070A10;padding:0;border-radius:10px;overflow:hidden;position:relative;">
+      <!-- 粒子背景示意 -->
+      <div style="position:absolute;inset:0;opacity:0.3;background:radial-gradient(ellipse at 30% 40%,rgba(212,137,74,0.08) 0%,transparent 60%),radial-gradient(ellipse at 70% 60%,rgba(255,255,255,0.04) 0%,transparent 50%);"></div>
+      <!-- nav 内容 -->
+      <div style="position:relative;z-index:1;padding:12px 10px;backdrop-filter:blur(12px);">
+        <div style="display:flex;align-items:center;gap:12px;padding:0 10px;margin-bottom:8px;">
+          <div style="width:28px;height:28px;border-radius:10px;background:rgba(212,137,74,0.2);display:flex;align-items:center;justify-content:center;">🎓</div>
+          <span style="color:#F3F5F8;font-size:13px;font-weight:600;">金工2502</span>
+        </div>
+        <div style="height:1px;background:rgba(255,255,255,0.06);margin:4px 10px 8px;"></div>
+
+        <!-- Nav items - 无分割线 -->
+        <div style="display:flex;flex-direction:column;gap:2px;">
+          <div style="display:flex;align-items:center;gap:16px;padding:22px 20px;color:#6F7A8C;font-size:15px;">🏠 首页</div>
+          <div style="display:flex;align-items:center;gap:16px;padding:22px 20px;color:#6F7A8C;font-size:15px;">🔔 通知</div>
+          <div style="display:flex;align-items:center;gap:16px;padding:22px 20px;background:linear-gradient(90deg,rgba(212,137,74,0.12) 0%,rgba(255,255,255,0.06) 30%,rgba(255,255,255,0.06) 100%);color:#F3F5F8;font-size:15px;border-radius:14px;margin:0 8px;font-weight:500;">📖 课程</div>
+          <div style="display:flex;align-items:center;gap:16px;padding:22px 20px;color:#6F7A8C;font-size:15px;">📄 学习资源</div>
+          <div style="display:flex;align-items:center;gap:16px;padding:22px 20px;color:#6F7A8C;font-size:15px;">👥 班级成员</div>
+          <div style="display:flex;align-items:center;gap:16px;padding:22px 20px;color:#6F7A8C;font-size:15px;">📷 班级相册</div>
+          <div style="display:flex;align-items:center;gap:16px;padding:22px 20px;color:#6F7A8C;font-size:15px;">📅 活动</div>
+          <div style="display:flex;align-items:center;gap:16px;padding:22px 20px;color:#6F7A8C;font-size:15px;">📁 文件中心</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>📋 改动清单确认</h3>
+  <table style="width:100%;border-collapse:collapse;">
+    <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+      <td style="padding:10px 0;color:#A1A1AA;font-size:13px;">尺寸</td>
+      <td style="padding:10px 0;color:#F3F5F8;font-size:14px;"><strong>64px → 88px</strong>（ITEM_HEIGHT）</td>
+    </tr>
+    <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+      <td style="padding:10px 0;color:#A1A1AA;font-size:13px;">分割线</td>
+      <td style="padding:10px 0;color:#F3F5F8;font-size:14px;"><strong>全部去掉</strong>，项目间仅用间距区分</td>
+    </tr>
+    <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+      <td style="padding:10px 0;color:#A1A1AA;font-size:13px;">Active 态</td>
+      <td style="padding:10px 0;color:#F3F5F8;font-size:14px;"><strong>全圆角 Pill + 渐变左边</strong>（accent 色从左侧渗入，无锋利边界）</td>
+    </tr>
+    <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+      <td style="padding:10px 0;color:#A1A1AA;font-size:13px;">粒子背景</td>
+      <td style="padding:10px 0;color:#F3F5F8;font-size:14px;"><strong>暖色调</strong>（#D5894A + #F3F5F8）· 100粒子 · alpha · speed 0.06</td>
+    </tr>
+    <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+      <td style="padding:10px 0;color:#A1A1AA;font-size:13px;">毛玻璃</td>
+      <td style="padding:10px 0;color:#F3F5F8;font-size:14px;">导航区 <strong>backdrop-blur</strong>，粒子在背后透出，形成深度</td>
+    </tr>
+    <tr>
+      <td style="padding:10px 0;color:#A1A1AA;font-size:13px;">容器</td>
+      <td style="padding:10px 0;color:#F3F5F8;font-size:14px;">VISIBLE_COUNT 从 5 调整为 <strong>4</strong>（适应 88px 高度）</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h3>涉及文件</h3>
+  <ul>
+    <li><code>src/components/layout/option-wheel.tsx</code> — 主要改造</li>
+    <li><code>src/components/layout/particles-background.tsx</code> — 已存在，需调整 props 并限制到 sidebar</li>
+    <li><code>src/app/(dashboard)/layout.tsx</code> — 粒子放入 sidebar</li>
+  </ul>
+</div>

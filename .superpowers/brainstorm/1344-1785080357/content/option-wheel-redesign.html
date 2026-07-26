@@ -1,0 +1,68 @@
+<h2>轮盘导航改造方案</h2>
+<p class="subtitle">当前方案 vs 改造方向 — 选择一个你喜欢的风格</p>
+
+<div class="section">
+  <h3>📌 当前状态回顾</h3>
+  <div style="display:flex;gap:20px;flex-wrap:wrap;">
+    <div class="mockup" style="flex:1;min-width:260px;">
+      <div class="mockup-header">当前 OptionWheel（侧边栏 248px）</div>
+      <div class="mockup-body" style="background:#070A10;padding:12px;border-radius:8px;">
+        <div style="color:#F3F5F8;font-size:11px;margin-bottom:8px;">ITEM_HEIGHT=64, 5项可见</div>
+        <div style="display:flex;flex-direction:column;gap:0;">
+          <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;color:#6F7A8C;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.06);">🏠 首页</div>
+          <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;color:#6F7A8C;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.06);">🔔 通知</div>
+          <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:rgba(212,137,74,0.08);color:#D5894A;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.06);border-left:2px solid #D5894A;">📖 课程 ← active</div>
+          <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;color:#6F7A8C;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.06);">📄 学习资源</div>
+          <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;color:#6F7A8C;font-size:13px;">👥 班级成员</div>
+        </div>
+        <div style="margin-top:8px;font-size:10px;color:#6F7A8C;">
+          • 每项 64px 高<br>
+          • 半透明分割线分隔<br>
+          • active 有左侧 color bar<br>
+          • 滚轮/拖拽滚动，弹性动画
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>问题分析</h3>
+  <ul>
+    <li><strong>分割线太多</strong> — 每条底下都有 border，视觉噪声</li>
+    <li><strong>不够大</strong> — 64px 项高在暗色背景下显得紧凑</li>
+    <li><strong>分割感强</strong> — 项目和项目之间被边框隔开，不像一个整体</li>
+    <li><strong>侧边栏太空</strong> — 深色背景但没有氛围，缺乏质感</li>
+  </ul>
+</div>
+
+<div class="section">
+  <h3>改造方向</h3>
+  <p>核心思路：去掉所有分割线，加大尺寸，融入粒子背景，让导航像一个"整体"</p>
+</div>
+
+<div class="options" data-multiselect>
+  <div class="option" data-choice="larger-no-lines" onclick="toggleSelect(this)">
+    <div class="letter">核</div>
+    <div class="content">
+      <h3>核心改动（必须要做的）</h3>
+      <p>ITEM_HEIGHT 64 → 76，去掉所有 border-b 分割线，用间距和透明度区分项目，active 改用圆角 pill 背景高亮</p>
+    </div>
+  </div>
+  <div class="option" data-choice="particles-bg" onclick="toggleSelect(this)">
+    <div class="letter">粒</div>
+    <div class="content">
+      <h3>侧边栏加粒子背景</h3>
+      <p>在 sidebar 区域内嵌入 Particles 组件作为背景氛围层，使用品牌色粒子（铜色 #D5894A + 蓝色 #6688FF + 白色），slow speed，alpha particles</p>
+    </div>
+  </div>
+  <div class="option" data-choice="glass-effect" onclick="toggleSelect(this)">
+    <div class="letter">玻</div>
+    <div class="content">
+      <h3>导航区半透明毛玻璃</h3>
+      <p>nav items 区域加 backdrop-blur，让粒子在背后透出来，形成深度感。整体融合为一层</p>
+    </div>
+  </div>
+</div>
+
+<p style="margin-top:20px;color:#A1A1AA;font-size:13px;">👆 你可以多选，点击选项即可选中/取消。告诉我你的想法后我们继续细化。</p>

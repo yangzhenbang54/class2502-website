@@ -1,0 +1,38 @@
+<h2>图标风格确认</h2>
+<p class="subtitle">当前用的是 Lucide 图标（不是 emoji），你看要保留还是调整？</p>
+
+<div class="section">
+  <h3>实际情况</h3>
+  <p style="color:#A1A1AA;">Mockup 里我用 emoji 只是为了示意，实际代码中用的是 Lucide 矢量图标：</p>
+  <div style="background:#0A0F18;border-radius:10px;padding:16px;margin-top:8px;">
+    <div style="display:flex;align-items:center;gap:14px;padding:12px 0;color:#6F7A8C;font-size:14px;">
+      <span style="display:inline-block;width:20px;height:20px;border:1.5px solid #6F7A8C;border-radius:3px;opacity:0.6;"></span>
+      LayoutDashboard → 首页
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;padding:12px 0;color:#6F7A8C;font-size:14px;">
+      <span style="display:inline-block;width:20px;height:20px;border:1.5px solid #6F7A8C;border-radius:50%;opacity:0.6;position:relative;"></span>
+      Bell → 通知
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;padding:12px 0;color:#6F7A8C;font-size:14px;">
+      <span style="display:inline-block;width:20px;height:20px;border:1.5px solid #6F7A8C;border-radius:2px;opacity:0.6;"></span>
+      BookOpen → 课程
+    </div>
+  </div>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="keep-lucide" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>保留 Lucide 图标</h3>
+      <p>维持现有图标。加大尺寸到 20px，strokeWidth=1.5 保持纤细简约。完全够简洁。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="no-icons" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>去掉所有图标</h3>
+      <p>纯文字导航，全靠排版和 active pill 区分层级。最极简，但识别速度可能稍慢。</p>
+    </div>
+  </div>
+</div>

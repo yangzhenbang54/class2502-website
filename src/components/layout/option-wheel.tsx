@@ -6,11 +6,7 @@ import { useReducedMotion } from "motion/react";
 import type { LucideIcon } from "lucide-react";
 import { LayoutDashboard, Bell, BookOpen, FileText, Users, Camera, Calendar, Folder } from "lucide-react";
 
-interface NavItem {
-  href: string;
-  label: string;
-  icon: LucideIcon;
-}
+interface NavItem { href: string; label: string; icon: LucideIcon; }
 
 const ITEMS: NavItem[] = [
   { href: "/dashboard", label: "首页", icon: LayoutDashboard },
@@ -23,8 +19,8 @@ const ITEMS: NavItem[] = [
   { href: "/files", label: "文件中心", icon: Folder },
 ];
 
-const ITEM_HEIGHT = 44;
-const VISIBLE_COUNT = 7;
+const ITEM_HEIGHT = 88;
+const VISIBLE_COUNT = 4;
 const CONTAINER_HEIGHT = ITEM_HEIGHT * VISIBLE_COUNT;
 
 export function OptionWheel() {
@@ -41,11 +37,9 @@ export function OptionWheel() {
     (item) => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href))
   );
   const activeIdx = currentIndex >= 0 ? currentIndex : 0;
-
   const totalHeight = ITEMS.length * ITEM_HEIGHT;
   const maxScroll = totalHeight - CONTAINER_HEIGHT;
 
-  // Auto-center on active item
   useEffect(() => {
     const target = activeIdx * ITEM_HEIGHT - (CONTAINER_HEIGHT - ITEM_HEIGHT) / 2;
     setScrollOffset(Math.max(0, Math.min(target, maxScroll)));
@@ -53,7 +47,7 @@ export function OptionWheel() {
 
   const handleWheel = useCallback((e: WheelEvent) => {
     e.preventDefault();
-    setScrollOffset((prev) => Math.max(0, Math.min(prev + e.deltaY * 0.5, maxScroll)));
+    setScrollOffset((prev) => Math.max(0, Math.min(prev + e.deltaY * 0.6, maxScroll)));
   }, [maxScroll]);
 
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
@@ -82,40 +76,32 @@ export function OptionWheel() {
     const itemCenter = idx * ITEM_HEIGHT + ITEM_HEIGHT / 2;
     const viewCenter = scrollOffset + CONTAINER_HEIGHT / 2;
     const dist = Math.abs(itemCenter - viewCenter);
-    const maxDist = CONTAINER_HEIGHT / 2;
+    const maxDist = CONTAINER_HEIGHT / 2 + ITEM_HEIGHT;
     const t = Math.max(0, 1 - dist / maxDist);
-
-    const opacity = 0.12 + t * 0.88;
-    const scale = 0.8 + t * 0.2;
-    const blur = reduce ? 0 : Math.max(0, (1 - t) * 1.25);
+    const easedT = t < 0.25 ? t / 0.25 * 0.25 : 0.25 + (t - 0.25) * 0.75 / 0.75;
 
     return {
-      opacity,
-      transform: `scale(${scale})`,
-      filter: `blur(${blur}px)`,
+      opacity: 0.2 + easedT * 0.8,
+      scale: 0.78 + easedT * 0.22,
     };
   };
 
   return (
     <nav
       ref={containerRef}
-      className="relative h-full select-none overflow-hidden"
+      className="relative h-full select-none overflow-hidden backdrop-blur-sm"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      style={{ height: CONTAINER_HEIGHT }}
+      style={{ height: CONTAINER_HEIGHT, touchAction: "none" }}
       aria-label="主导航"
     >
-      {/* Top fade mask */}
-      <div className="pointer-events-none absolute top-0 left-0 right-0 z-10 h-12 bg-gradient-to-b from-[#0F1620] to-transparent" />
-      {/* Bottom fade mask */}
-      <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-12 bg-gradient-to-b from-transparent to-[#0F1620]" />
-
       <div
-        className="absolute left-0 right-0 transition-[transform] duration-500 ease-out"
+        className="absolute left-0 right-0 flex flex-col gap-1 transition-[transform] duration-700 ease-out"
         style={{
           transform: `translateY(${-scrollOffset}px)`,
-          transitionDuration: isDragging ? "0ms" : "500ms",
+          transitionDuration: isDragging ? "0ms" : "700ms",
+          transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
         }}
       >
         {ITEMS.map((item, i) => {
@@ -126,33 +112,27 @@ export function OptionWheel() {
             <button
               key={item.href}
               onClick={() => { if (!isDragging) router.push(item.href); }}
-              className="flex w-full items-center gap-3 px-5 text-left transition-colors"
+              className={`flex w-full items-center gap-4 px-6 text-left transition-all duration-500 ${
+                isActive
+                  ? "mx-2 rounded-[14px] font-medium text-[#F3F5F8]"
+                  : "text-[#6F7A8C]"
+              }`}
               style={{
                 height: ITEM_HEIGHT,
                 opacity: style.opacity,
-                transform: style.transform,
-                filter: style.filter,
+                transform: `scale(${style.scale})`,
+                ...(isActive ? {
+                  background: "linear-gradient(90deg, rgba(212,137,74,0.12) 0%, rgba(255,255,255,0.06) 30%, rgba(255,255,255,0.06) 100%)",
+                } : {}),
               }}
             >
-              {/* Tick mark indicator */}
-              <div
-                className={`h-4 w-[3px] shrink-0 rounded-full transition-colors ${
-                  isActive ? "bg-accent" : "bg-white/20"
-                }`}
-                style={{
-                  width: isActive ? 3 : 2,
-                  opacity: isActive ? 1 : style.opacity * 0.5,
-                }}
-              />
               <item.icon
-                className={`h-4 w-4 shrink-0 ${isActive ? "text-accent" : "text-[#6F7A8C]"}`}
+                className={`h-5 w-5 shrink-0 transition-all duration-500 ${
+                  isActive ? "text-accent" : "text-[#6F7A8C]"
+                }`}
                 strokeWidth={isActive ? 2 : 1.5}
               />
-              <span
-                className={`truncate text-[13px] font-medium ${
-                  isActive ? "text-[#F3F5F8]" : "text-[#6F7A8C]"
-                }`}
-              >
+              <span className="truncate text-[15px]">
                 {item.label}
               </span>
             </button>
