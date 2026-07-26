@@ -83,10 +83,9 @@ export async function getActivityById(id: string): Promise<ActivityDetail | null
     .select("id, student_id, status, registered_at, student:students!activity_members_student_id_fkey(name, student_id, avatar_url)")
     .eq("activity_id", id).order("registered_at", { ascending: true });
 
-  const a = activity as Record<string, unknown>;
   return {
     ...(activity as unknown as ActivityListItem),
-    organizer_id: a["organizer_id"] as string,
+    organizer_id: activity.organizer_id as string,
     members: (members as ActivityMemberInfo[] | null) ?? [],
   };
 }

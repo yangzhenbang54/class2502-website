@@ -26,10 +26,10 @@ export default async function MemberDetailPage({ params }: Props) {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        {member.profile?.nickname && <div className="flex justify-between border-b border-zinc-100 py-2 text-sm"><span className="text-muted-foreground">昵称</span><span>{member.profile.nickname}</span></div>}
-        {member.profile?.bio && <div className="flex justify-between border-b border-zinc-100 py-2 text-sm"><span className="text-muted-foreground">简介</span><span>{member.profile.bio}</span></div>}
-        {member.profile?.hometown && <div className="flex justify-between border-b border-zinc-100 py-2 text-sm"><span className="text-muted-foreground">家乡</span><span>{member.profile.hometown}</span></div>}
-        {member.profile?.hobbies && member.profile.hobbies.length > 0 && <div className="flex justify-between border-b border-zinc-100 py-2 text-sm"><span className="text-muted-foreground">爱好</span><div className="flex flex-wrap gap-1">{member.profile.hobbies.map((h)=><Badge key={h} variant="default">{h}</Badge>)}</div></div>}
+        {member.profiles?.nickname && <div className="flex justify-between border-b border-zinc-100 py-2 text-sm"><span className="text-muted-foreground">昵称</span><span>{member.profiles.nickname}</span></div>}
+        {member.profiles?.bio && <div className="flex justify-between border-b border-zinc-100 py-2 text-sm"><span className="text-muted-foreground">简介</span><span>{member.profiles.bio}</span></div>}
+        {member.profiles?.hometown && <div className="flex justify-between border-b border-zinc-100 py-2 text-sm"><span className="text-muted-foreground">家乡</span><span>{member.profiles.hometown}</span></div>}
+        {member.profiles?.hobbies && member.profiles.hobbies.length > 0 && <div className="flex justify-between border-b border-zinc-100 py-2 text-sm"><span className="text-muted-foreground">爱好</span><div className="flex flex-wrap gap-1">{member.profiles.hobbies.map((h)=><Badge key={h} variant="default">{h}</Badge>)}</div></div>}
       </CardContent>
     </Card>
   </div>;

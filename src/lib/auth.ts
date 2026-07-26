@@ -63,7 +63,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       role: (r?.slug as CurrentUser["role"]) ?? "student",
       roleName: r?.name ?? "学生",
       permissionLevel: r?.permission_level ?? 1,
-      profile: p ?? null,
+      profile: p ? { ...p, social_links: p.social_links as Record<string, unknown> | null } as CurrentUser["profile"] : null,
     };
   } catch {
     return null;

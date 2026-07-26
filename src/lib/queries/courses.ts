@@ -92,8 +92,8 @@ export async function getCourseById(id: string): Promise<CourseDetail | null> {
 
   return {
     ...(course as unknown as CourseListItem),
-    created_by: (course as Record<string, unknown>)["created_by"] as string | null,
-    creator: (course as Record<string, unknown>)["creator"] as { name: string } | null,
+    created_by: course.created_by as string | null,
+    creator: course.creator as { name: string } | null,
     files: (files as CourseFileInfo[] | null) ?? [],
   };
 }

@@ -11,7 +11,7 @@ interface Props { params: Promise<{ id: string }>; }
 export default async function AdminStudentDetailPage({ params }: Props) {
   const supabase = await createClient();
   const { id } = await params;
-  const { data: student } = await (supabase.from("students") as ReturnType<typeof supabase.from>).select("*, roles(slug, name), profiles(*)").eq("id", id).single() as unknown as { data: Record<string, unknown> | null };
+  const { data: student } = await supabase.from("students").select("*, roles(slug, name), profiles(*)").eq("id", id).single();
   if (!student) notFound();
 
   return <div className="mx-auto max-w-3xl space-y-6">

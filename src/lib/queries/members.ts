@@ -4,7 +4,7 @@ import type { MemberQueryInput } from "@/lib/validations/profile";
 export interface MemberListItem {
   id: string; student_id: string; name: string; avatar_url: string | null;
   role: { slug: string; name: string } | null;
-  profile: { nickname: string | null; bio: string | null; hometown: string | null; hobbies: string[] | null } | null;
+  profiles: { nickname: string | null; bio: string | null; hometown: string | null; hobbies: string[] | null } | null;
 }
 
 export type MemberDetail = MemberListItem;

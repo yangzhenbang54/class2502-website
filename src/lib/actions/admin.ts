@@ -8,19 +8,35 @@ import { AUTH_DOMAIN } from "@/lib/constants";
 import { writeAuditLog } from "@/lib/admin/audit";
 import type { ActionResult } from "@/types/api";
 
-type MutateResult = Promise<{ error: Error | null }>;
+const RESTORABLE_TABLES = ["courses", "notices", "resources", "activities", "albums", "files"] as const;
+type TrashTable = (typeof RESTORABLE_TABLES)[number];
 
-async function selectOne(table: string, id: string) {
+async function deleteTrashItem(table: TrashTable, id: string) {
   const supabase = await createClient();
-  return (supabase.from(table) as ReturnType<typeof supabase.from>).select("*").eq("id", id).single() as unknown as Promise<{ data: Record<string, unknown> | null; error: Error | null }>;
+  switch (table) {
+    case "courses": return supabase.from("courses").delete().eq("id", id);
+    case "notices": return supabase.from("notices").delete().eq("id", id);
+    case "resources": return supabase.from("resources").delete().eq("id", id);
+    case "activities": return supabase.from("activities").delete().eq("id", id);
+    case "albums": return supabase.from("albums").delete().eq("id", id);
+    case "files": return supabase.from("files").delete().eq("id", id);
+  }
 }
-async function updateRow(table: string, id: string, data: Record<string, unknown>) {
+
+async function restoreTrashItemById(table: TrashTable, id: string) {
   const supabase = await createClient();
-  return (supabase.from(table) as ReturnType<typeof supabase.from>).update(data).eq("id", id) as unknown as MutateResult;
+  switch (table) {
+    case "courses": return supabase.from("courses").update({ deleted_at: null }).eq("id", id);
+    case "notices": return supabase.from("notices").update({ deleted_at: null }).eq("id", id);
+    case "resources": return supabase.from("resources").update({ deleted_at: null }).eq("id", id);
+    case "activities": return supabase.from("activities").update({ deleted_at: null }).eq("id", id);
+    case "albums": return supabase.from("albums").update({ deleted_at: null }).eq("id", id);
+    case "files": return supabase.from("files").update({ deleted_at: null }).eq("id", id);
+  }
 }
 
 // ============================================================
-// createStudent (Auth Admin + trigger verification + compensation + audit)
+// createStudent
 // ============================================================
 export async function createStudent(_prev: ActionResult<{ id: string; tempPassword: string }> | null, fd: FormData): Promise<ActionResult<{ id: string; tempPassword: string }>> {
   try {
@@ -34,18 +50,11 @@ export async function createStudent(_prev: ActionResult<{ id: string; tempPasswo
     const tempPassword = crypto.randomUUID().slice(0, 12) + "A1";
 
     const adminClient = createAdminClient();
-    const { data: authUser, error: authError } = await adminClient.auth.admin.createUser({
-      email, password: tempPassword, email_confirm: true,
-      user_metadata: { student_id: studentId, name },
-    });
-
-    if (authError || !authUser.user) {
-      return { success: false, error: { code: "DATABASE_ERROR", message: authError?.message ?? "创建账号失败" } };
-    }
+    const { data: authUser, error: authError } = await adminClient.auth.admin.createUser({ email, password: tempPassword, email_confirm: true, user_metadata: { student_id: studentId, name } });
+    if (authError || !authUser.user) return { success: false, error: { code: "DATABASE_ERROR", message: authError?.message ?? "创建账号失败" } };
 
     const supabase = await createClient();
-    const { data: student } = await (supabase.from("students") as ReturnType<typeof supabase.from>)
-      .select("id").eq("id", authUser.user.id).single() as unknown as { data: { id: string } | null };
+    const { data: student } = await supabase.from("students").select("id").eq("id", authUser.user.id).single();
     if (!student) {
       await adminClient.auth.admin.deleteUser(authUser.user.id);
       await writeAuditLog(admin.id, "create_student_compensation", "auth_user", authUser.user.id, {}, {}, { reason: "trigger_failed", student_id: studentId });
@@ -59,7 +68,7 @@ export async function createStudent(_prev: ActionResult<{ id: string; tempPasswo
 }
 
 // ============================================================
-// toggleStudentActive (Auth Admin ban_duration + audit + last-admin guard)
+// toggleStudentActive
 // ============================================================
 export async function toggleStudentActive(_prev: ActionResult<void> | null, fd: FormData): Promise<ActionResult<void>> {
   try {
@@ -68,27 +77,23 @@ export async function toggleStudentActive(_prev: ActionResult<void> | null, fd: 
     if (targetId === admin.id) return { success: false, error: { code: "VALIDATION_ERROR", message: "不能禁用自己" } };
 
     const supabase = await createClient();
-    const { data: target } = await selectOne("students", targetId);
+    const { data: target } = await supabase.from("students").select("is_active, roles(slug)").eq("id", targetId).single();
     if (!target) return { success: false, error: { code: "NOT_FOUND", message: "学生不存在" } };
 
-    const newState = !(target["is_active"] as boolean);
-    const targetRole = (target["roles"] as { slug: string } | null)?.slug;
+    const newState = !target.is_active;
+    const roles = target.roles as { slug: string } | null;
 
-    // Last-admin guard via advisory lock RPC
-    if (!newState && targetRole === "admin") {
-      const { data: gr } = await (supabase.rpc as unknown as (fn: string, args: Record<string, unknown>) => Promise<{ data: { success: boolean; message?: string } }>)("guard_last_admin", { p_target_id: targetId, p_action: "disable" }) as unknown as { data: { success: boolean; message?: string } };
-      if (!gr?.success) return { success: false, error: { code: "VALIDATION_ERROR", message: gr?.message ?? "不能禁用最后一个管理员" } };
+    if (!newState && roles?.slug === "admin") {
+      const { data: gr } = await supabase.rpc("guard_last_admin", { p_target_id: targetId, p_action: "disable" });
+      const result = gr as { success: boolean; message?: string };
+      if (!result.success) return { success: false, error: { code: "VALIDATION_ERROR", message: result.message ?? "不能禁用最后一个管理员" } };
     }
 
-    // Auth Admin ban/unban
     const adminClient = createAdminClient();
-    if (!newState) {
-      await adminClient.auth.admin.updateUserById(targetId, { ban_duration: "876600h" });
-    } else {
-      await adminClient.auth.admin.updateUserById(targetId, { ban_duration: "none" });
-    }
+    if (!newState) await adminClient.auth.admin.updateUserById(targetId, { ban_duration: "876600h" });
+    else await adminClient.auth.admin.updateUserById(targetId, { ban_duration: "none" });
 
-    await updateRow("students", targetId, { is_active: newState });
+    await supabase.from("students").update({ is_active: newState }).eq("id", targetId);
     await writeAuditLog(admin.id, newState ? "enable_student" : "disable_student", "students", targetId, { is_active: !newState }, { is_active: newState });
     revalidatePath("/admin/students");
     return { success: true, data: undefined };
@@ -96,7 +101,7 @@ export async function toggleStudentActive(_prev: ActionResult<void> | null, fd: 
 }
 
 // ============================================================
-// resetStudentPassword (partial failure handling + audit)
+// resetStudentPassword
 // ============================================================
 export async function resetStudentPassword(_prev: ActionResult<{ tempPassword: string }> | null, fd: FormData): Promise<ActionResult<{ tempPassword: string }>> {
   try {
@@ -108,12 +113,12 @@ export async function resetStudentPassword(_prev: ActionResult<{ tempPassword: s
     const { error: authError } = await adminClient.auth.admin.updateUserById(targetId, { password: tempPassword });
     if (authError) return { success: false, error: { code: "DATABASE_ERROR", message: "重置失败" } };
 
-    const { error: dbError } = await updateRow("students", targetId, { password_changed_at: null });
+    const supabase = await createClient();
+    const { error: dbError } = await supabase.from("students").update({ password_changed_at: null }).eq("id", targetId);
     if (dbError) {
       await writeAuditLog(admin.id, "reset_password_partial_failure", "students", targetId, {}, { error: "db_update_failed" });
-      return { success: false, error: { code: "DATABASE_ERROR", message: "密码已重置但状态同步失败，请联系技术支持" } };
+      return { success: false, error: { code: "DATABASE_ERROR", message: "密码已重置但状态同步失败" } };
     }
-
     await writeAuditLog(admin.id, "reset_password", "students", targetId, {}, {});
     revalidatePath("/admin/students");
     return { success: true, data: { tempPassword } };
@@ -121,7 +126,7 @@ export async function resetStudentPassword(_prev: ActionResult<{ tempPassword: s
 }
 
 // ============================================================
-// updateStudentRole (last-admin guard + audit)
+// updateStudentRole
 // ============================================================
 export async function updateStudentRole(_prev: ActionResult<void> | null, fd: FormData): Promise<ActionResult<void>> {
   try {
@@ -132,19 +137,21 @@ export async function updateStudentRole(_prev: ActionResult<void> | null, fd: Fo
     if (targetId === admin.id) return { success: false, error: { code: "VALIDATION_ERROR", message: "不能修改自己的角色" } };
 
     const supabase = await createClient();
-    const { data: target } = await selectOne("students", targetId);
+    const { data: target } = await supabase.from("students").select("roles(slug)").eq("id", targetId).single();
     if (!target) return { success: false, error: { code: "NOT_FOUND", message: "学生不存在" } };
-    const oldRole = (target["roles"] as { slug: string } | null)?.slug ?? "student";
+    const roles = target.roles as { slug: string } | null;
+    const oldRole = roles?.slug ?? "student";
 
     if (oldRole === "admin" && roleSlug !== "admin") {
-      const { data: gr } = await (supabase.rpc as unknown as (fn: string, args: Record<string, unknown>) => Promise<{ data: { success: boolean; message?: string } }>)("guard_last_admin", { p_target_id: targetId, p_action: "demote" }) as unknown as { data: { success: boolean; message?: string } };
-      if (!gr?.success) return { success: false, error: { code: "VALIDATION_ERROR", message: gr?.message ?? "不能移除最后一个管理员" } };
+      const { data: gr } = await supabase.rpc("guard_last_admin", { p_target_id: targetId, p_action: "demote" });
+      const result = gr as { success: boolean; message?: string };
+      if (!result.success) return { success: false, error: { code: "VALIDATION_ERROR", message: result.message ?? "不能移除最后一个管理员" } };
     }
 
-    const { data: role } = await (supabase.from("roles") as ReturnType<typeof supabase.from>).select("id").eq("slug", roleSlug).single() as unknown as { data: { id: string } | null };
+    const { data: role } = await supabase.from("roles").select("id").eq("slug", roleSlug).single();
     if (!role) return { success: false, error: { code: "NOT_FOUND", message: "角色不存在" } };
 
-    await updateRow("students", targetId, { role_id: role.id });
+    await supabase.from("students").update({ role_id: role.id }).eq("id", targetId);
     await writeAuditLog(admin.id, "update_role", "students", targetId, { role: oldRole }, { role: roleSlug });
     revalidatePath("/admin/students");
     return { success: true, data: undefined };
@@ -152,17 +159,15 @@ export async function updateStudentRole(_prev: ActionResult<void> | null, fd: Fo
 }
 
 // ============================================================
-// Trash restore + permanent delete (with audit)
+// Trash
 // ============================================================
-const RESTORABLE_TABLES = ["courses", "notices", "resources", "activities", "albums", "files"] as const;
-
 export async function restoreTrashItem(_prev: ActionResult<void> | null, fd: FormData): Promise<ActionResult<void>> {
   try {
     const admin = await requireRole("admin");
     const table = fd.get("table") as string;
     const id = fd.get("id") as string;
-    if (!RESTORABLE_TABLES.includes(table as typeof RESTORABLE_TABLES[number])) return { success: false, error: { code: "VALIDATION_ERROR", message: "无效的表" } };
-    await updateRow(table, id, { deleted_at: null });
+    if (!RESTORABLE_TABLES.includes(table as TrashTable)) return { success: false, error: { code: "VALIDATION_ERROR", message: "无效的表" } };
+    await restoreTrashItemById(table as TrashTable, id);
     await writeAuditLog(admin.id, "restore", table, id);
     revalidatePath("/admin/trash");
     return { success: true, data: undefined };
@@ -176,10 +181,9 @@ export async function permanentDelete(_prev: ActionResult<void> | null, fd: Form
     const id = fd.get("id") as string;
     const confirmText = fd.get("confirm") as string;
     if (confirmText !== "永久删除") return { success: false, error: { code: "VALIDATION_ERROR", message: "请输入'永久删除'确认" } };
-    if (!RESTORABLE_TABLES.includes(table as typeof RESTORABLE_TABLES[number])) return { success: false, error: { code: "VALIDATION_ERROR", message: "无效的表" } };
+    if (!RESTORABLE_TABLES.includes(table as TrashTable)) return { success: false, error: { code: "VALIDATION_ERROR", message: "无效的表" } };
 
-    const supabase = await createClient();
-    const { error } = await (supabase.from(table) as ReturnType<typeof supabase.from>).delete().eq("id", id) as unknown as { error: Error | null };
+    const { error } = await deleteTrashItem(table as TrashTable, id);
     if (error) throw error;
     await writeAuditLog(admin.id, "permanent_delete", table, id);
     revalidatePath("/admin/trash");

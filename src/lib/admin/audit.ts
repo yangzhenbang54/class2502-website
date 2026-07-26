@@ -32,13 +32,14 @@ export async function writeAuditLog(
 ): Promise<boolean> {
   try {
     const supabase = await createClient();
-    const { error } = await (supabase.from("admin_audit_logs") as ReturnType<typeof supabase.from>).insert({
+    const insertData = {
       admin_id: adminId, action,
       target_type: targetType ?? null, target_id: targetId ?? null,
       before_data: sanitizeAuditData(before),
       after_data: sanitizeAuditData(after),
       metadata: meta ? sanitizeAuditData(meta) : {},
-    });
+    };
+    const { error } = await supabase.from("admin_audit_logs").insert(insertData as never);
     if (error) { console.error("[audit write failed]", error); return false; }
     return true;
   } catch (e) { console.error("[audit write failed]", e); return false; }
