@@ -97,16 +97,15 @@ export async function getUpcomingActivities(): Promise<ActivitySummary[]> {
 /**
  * Fetch courses scheduled for today.
  *
- * The schedule JSONB field has shape: { day_of_week: 1-7, start_period, end_period, weeks }.
- * 1 = Monday, 7 = Sunday. Falls back to all active courses
- * if no courses match today's schedule.
+ * The schedule JSONB field has shape: { day_of_week: number, start_period, end_period, weeks }.
+ * 1 = Monday, 7 = Sunday. Returns empty array if no courses match today.
+ * Does NOT fall back to all courses — the caller should show "今日暂无课程".
  */
 export async function getTodayCourses(): Promise<CourseSummary[]> {
   const supabase = await createClient();
-  const today = new Date().getDay(); // 0=Sun → map to 7, 1=Mon→1
+  const today = new Date().getDay(); // 0=Sun → 7, 1=Mon→1, …, 6=Sat→6
   const dayOfWeek = today === 0 ? 7 : today;
 
-  // Filter courses where schedule->>'day_of_week' matches today
   const { data } = await supabase
     .from("courses")
     .select("id, name, teacher, classroom, schedule, color")
@@ -114,15 +113,5 @@ export async function getTodayCourses(): Promise<CourseSummary[]> {
     .filter("schedule->>day_of_week", "eq", String(dayOfWeek))
     .order("sort_order", { ascending: true });
 
-  const courses = (data as CourseSummary[] | null) ?? [];
-  if (courses.length > 0) return courses;
-
-  // Fallback: if no courses match today's schedule, return all active courses
-  const { data: all } = await supabase
-    .from("courses")
-    .select("id, name, teacher, classroom, schedule, color")
-    .is("deleted_at", null)
-    .order("sort_order", { ascending: true });
-
-  return (all as CourseSummary[] | null) ?? [];
+  return (data as CourseSummary[] | null) ?? [];
 }

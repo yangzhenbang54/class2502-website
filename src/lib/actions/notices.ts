@@ -115,7 +115,12 @@ export async function updateNotice(
     if (isPinned !== null) raw["is_pinned"] = isPinned === "true";
     if (isPublished !== null) {
       raw["is_published"] = isPublished === "true";
-      if (isPublished === "true") raw["published_at"] = new Date().toISOString();
+      // Only update published_at when transitioning to published
+      // (from draft or from unpublished). Keeps original published_at
+      // when editing already-published notices.
+      if (isPublished === "true" && !existing["is_published"]) {
+        raw["published_at"] = new Date().toISOString();
+      }
     }
 
     const parsed = UpdateNoticeSchema.safeParse({ id, ...raw });

@@ -5,6 +5,11 @@
 import { createClient } from "@/lib/supabase/server";
 import type { NoticeQueryInput } from "@/lib/validations/notices";
 
+/** Escape PostgREST ILIKE special characters: % _ \ */
+function escapeLike(str: string): string {
+  return str.replace(/[%_\\]/g, "\\$&");
+}
+
 export interface NoticeListItem {
   id: string;
   title: string;
@@ -70,7 +75,8 @@ export async function getNotices(
   }
 
   if (q) {
-    query = query.or(`title.ilike.%${q}%,content.ilike.%${q}%`);
+    const safe = escapeLike(q);
+    query = query.or(`title.ilike.%${safe}%,content.ilike.%${safe}%`);
   }
 
   const { data, count, error } = await query

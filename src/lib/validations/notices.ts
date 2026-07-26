@@ -19,7 +19,14 @@ export const UpdateNoticeSchema = z.object({
   category: z.enum(NOTICE_CATEGORIES).optional(),
   isPinned: z.boolean().optional(),
   isPublished: z.boolean().optional(),
-});
+}).refine(
+  (data) => {
+    // At least one field besides id must be provided
+    const { id: _id, ...fields } = data;
+    return Object.values(fields).some((v) => v !== undefined);
+  },
+  { message: "至少需要修改一个字段" }
+);
 
 export const NoticeQuerySchema = z.object({
   page: z.coerce.number().int().min(1).optional().default(1),
