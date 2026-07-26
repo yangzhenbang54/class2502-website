@@ -1,102 +1,206 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Renderer, Camera, Geometry, Program, Mesh } from "ogl";
+
+const defaultColors = ["#D5894A", "#6688FF", "#FFFFFF"];
+
+const hexToRgb = (hex: string): [number, number, number] => {
+  hex = hex.replace(/^#/, "");
+  if (hex.length === 3) hex = hex.split("").map((c) => c + c).join("");
+  const int = parseInt(hex.slice(0, 6), 16);
+  return [(int >> 16) & 255, (int >> 8) & 255, (int & 255) / 255];
+};
+
+const vertex = /* glsl */ `
+  attribute vec3 position;
+  attribute vec4 random;
+  attribute vec3 color;
+  uniform mat4 modelMatrix;
+  uniform mat4 viewMatrix;
+  uniform mat4 projectionMatrix;
+  uniform float uTime;
+  uniform float uSpread;
+  uniform float uBaseSize;
+  uniform float uSizeRandomness;
+  varying vec4 vRandom;
+  varying vec3 vColor;
+  void main() {
+    vRandom = random;
+    vColor = color;
+    vec3 pos = position * uSpread;
+    pos.z *= 10.0;
+    vec4 mPos = modelMatrix * vec4(pos, 1.0);
+    float t = uTime;
+    mPos.x += sin(t * random.z + 6.28 * random.w) * mix(0.1, 1.5, random.x);
+    mPos.y += sin(t * random.y + 6.28 * random.x) * mix(0.1, 1.5, random.w);
+    mPos.z += sin(t * random.w + 6.28 * random.y) * mix(0.1, 1.5, random.z);
+    vec4 mvPos = viewMatrix * mPos;
+    gl_PointSize = uSizeRandomness == 0.0 ? uBaseSize : (uBaseSize * (1.0 + uSizeRandomness * (random.x - 0.5))) / length(mvPos.xyz);
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+const fragment = /* glsl */ `
+  precision highp float;
+  uniform float uTime;
+  uniform float uAlphaParticles;
+  varying vec4 vRandom;
+  varying vec3 vColor;
+  void main() {
+    vec2 uv = gl_PointCoord.xy;
+    float d = length(uv - vec2(0.5));
+    if(uAlphaParticles < 0.5) {
+      if(d > 0.5) { discard; }
+      gl_FragColor = vec4(vColor + 0.2 * sin(uv.yxx + uTime + vRandom.y * 6.28), 1.0);
+    } else {
+      float circle = smoothstep(0.5, 0.4, d) * 0.8;
+      gl_FragColor = vec4(vColor + 0.2 * sin(uv.yxx + uTime + vRandom.y * 6.28), circle);
+    }
+  }
+`;
 
 interface ParticlesProps {
   particleColors?: string[];
   particleCount?: number;
   particleSpread?: number;
   speed?: number;
-  particleBaseSize?: number;
+  moveParticlesOnHover?: boolean;
+  particleHoverFactor?: number;
   alphaParticles?: boolean;
+  particleBaseSize?: number;
+  sizeRandomness?: number;
+  cameraDistance?: number;
   disableRotation?: boolean;
+  pixelRatio?: number;
+  className?: string;
 }
 
-/**
- * Global singleton WebGL particles background.
- * Fixed at bottom layer, pointer-events: none, low opacity.
- * Respects prefers-reduced-motion.
- */
 export function ParticlesBackground({
   particleColors = ["#D5894A", "#6688FF", "#FFFFFF"],
-  particleCount = 42,
-  particleSpread = 12,
-  speed = 0.025,
-  particleBaseSize = 42,
+  particleCount = 80,
+  particleSpread = 10,
+  speed = 0.05,
+  moveParticlesOnHover = false,
+  particleHoverFactor = 1,
   alphaParticles = true,
+  particleBaseSize = 80,
+  sizeRandomness = 1,
+  cameraDistance = 20,
   disableRotation = false,
+  className = "",
 }: ParticlesProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mouseRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mq.matches) return;
 
     const isMobile = window.innerWidth < 1024;
-    const count = isMobile ? 18 : particleCount;
+    const count = isMobile ? 24 : particleCount;
     const ratio = Math.min(window.devicePixelRatio, 1.5);
 
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const renderer = new Renderer({ dpr: ratio, depth: false, alpha: true });
+    const gl = renderer.gl;
+    container.appendChild(gl.canvas);
+    gl.clearColor(0, 0, 0, 0);
 
-    let animId: number;
-    let w = window.innerWidth;
-    let h = window.innerHeight;
+    const camera = new Camera(gl, { fov: 15 });
+    camera.position.set(0, 0, cameraDistance);
 
     const resize = () => {
-      w = window.innerWidth; h = window.innerHeight;
-      canvas.width = w * ratio; canvas.height = h * ratio;
-      canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      renderer.setSize(width, height);
+      camera.perspective({ aspect: gl.canvas.width / gl.canvas.height });
     };
+    window.addEventListener("resize", resize, false);
     resize();
-    window.addEventListener("resize", resize);
 
-    interface Particle { x: number; y: number; vx: number; vy: number; size: number; color: string; alpha: number; }
-    const particles: Particle[] = [];
-    for (let i = 0; i < count; i++) {
-      particles.push({
-        x: Math.random() * w, y: Math.random() * h,
-        vx: (Math.random() - 0.5) * speed * 2,
-        vy: (Math.random() - 0.5) * speed * 2,
-        size: Math.random() * particleBaseSize + 8,
-        color: particleColors[Math.floor(Math.random() * particleColors.length)]!,
-        alpha: Math.random() * 0.18 + 0.03,
-      });
+    if (moveParticlesOnHover) {
+      const onMove = (e: MouseEvent) => {
+        const rect = container.getBoundingClientRect();
+        mouseRef.current = {
+          x: ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          y: -(((e.clientY - rect.top) / rect.height) * 2 - 1),
+        };
+      };
+      container.addEventListener("mousemove", onMove);
     }
 
-    const animate = () => {
-      ctx.clearRect(0, 0, w, h);
-      for (const p of particles) {
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < -particleSpread) p.x = w + particleSpread;
-        if (p.x > w + particleSpread) p.x = -particleSpread;
-        if (p.y < -particleSpread) p.y = h + particleSpread;
-        if (p.y > h + particleSpread) p.y = -particleSpread;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = alphaParticles ? p.alpha : 0.08;
-        ctx.fill();
+    const positions = new Float32Array(count * 3);
+    const randoms = new Float32Array(count * 4);
+    const colors = new Float32Array(count * 3);
+    const palette = particleColors.length > 0 ? particleColors : defaultColors;
+
+    for (let i = 0; i < count; i++) {
+      let x: number, y: number, z: number, len: number;
+      do {
+        x = Math.random() * 2 - 1;
+        y = Math.random() * 2 - 1;
+        z = Math.random() * 2 - 1;
+        len = x * x + y * y + z * z;
+      } while (len > 1 || len === 0);
+      const r = Math.cbrt(Math.random());
+      positions.set([x * r, y * r, z * r], i * 3);
+      randoms.set([Math.random(), Math.random(), Math.random(), Math.random()], i * 4);
+      const col = hexToRgb(palette[Math.floor(Math.random() * palette.length)]!);
+      colors.set(col, i * 3);
+    }
+
+    const geometry = new Geometry(gl, {
+      position: { size: 3, data: positions },
+      random: { size: 4, data: randoms },
+      color: { size: 3, data: colors },
+    });
+
+    const program = new Program(gl, {
+      vertex,
+      fragment,
+      uniforms: {
+        uTime: { value: 0 },
+        uSpread: { value: particleSpread },
+        uBaseSize: { value: particleBaseSize * ratio },
+        uSizeRandomness: { value: sizeRandomness },
+        uAlphaParticles: { value: alphaParticles ? 1 : 0 },
+      },
+      transparent: true,
+      depthTest: false,
+    });
+
+    const particles = new Mesh(gl, { mode: gl.POINTS, geometry, program });
+
+    let animationFrameId: number;
+    let lastTime = performance.now();
+    let elapsed = 0;
+
+    const update = (t: number) => {
+      animationFrameId = requestAnimationFrame(update);
+      const delta = t - lastTime;
+      lastTime = t;
+      elapsed += delta * speed;
+      program.uniforms.uTime.value = elapsed * 0.001;
+      if (moveParticlesOnHover) {
+        particles.position.x = -mouseRef.current.x * particleHoverFactor;
+        particles.position.y = -mouseRef.current.y * particleHoverFactor;
       }
-      ctx.globalAlpha = 1;
-      animId = requestAnimationFrame(animate);
+      if (!disableRotation) {
+        particles.rotation.z += 0.01 * speed;
+      }
+      renderer.render({ scene: particles, camera });
     };
-    animate();
+    animationFrameId = requestAnimationFrame(update);
 
     return () => {
-      cancelAnimationFrame(animId);
       window.removeEventListener("resize", resize);
+      cancelAnimationFrame(animationFrameId);
+      if (container.contains(gl.canvas)) container.removeChild(gl.canvas);
     };
-  }, [particleColors, particleCount, particleSpread, speed, particleBaseSize, alphaParticles, disableRotation]);
+  }, [particleColors, particleCount, particleSpread, speed, moveParticlesOnHover, particleHoverFactor, alphaParticles, particleBaseSize, sizeRandomness, cameraDistance, disableRotation]);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-0"
-      aria-hidden="true"
-    />
-  );
+  return <div ref={containerRef} className={className || "pointer-events-none fixed inset-0 z-0"} aria-hidden="true" />;
 }
