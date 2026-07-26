@@ -20,6 +20,8 @@ export function PhotoGrid({ photos, canDelete, page, totalPages }: Props) {
   const [loading, setLoading] = useState<Record<string, boolean>>({});
 
   // Auto-load thumbnails on mount / page change
+  const photoIds = photos.map((p) => p.id).join(",");
+
   useEffect(() => {
     let cancelled = false;
     const loadThumbnails = async () => {
@@ -37,8 +39,7 @@ export function PhotoGrid({ photos, canDelete, page, totalPages }: Props) {
     };
     loadThumbnails();
     return () => { cancelled = true; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [photos.map((p) => p.id).join(",")]);
+  }, [photoIds, page]);
 
   if (photos.length === 0) return <EmptyState icon={Camera} title="暂无照片" description="上传照片后会在这里显示" />;
 
