@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { createNotice, updateNotice } from "@/lib/actions/notices";
 import type { ActionResult } from "@/types/api";
 import type { NoticeDetail } from "@/lib/queries/notices";
@@ -29,19 +29,18 @@ export function NoticeForm({ notice }: NoticeFormProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{isEdit ? "编辑通知" : "新建通知"}</CardTitle>
       </CardHeader>
       <CardContent>
         <form action={formAction} className="flex flex-col gap-4">
           {isEdit && <input type="hidden" name="id" value={notice.id} />}
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="title" className="text-sm font-medium">标题 *</label>
+            <label htmlFor="title" className="text-sm font-medium">标题</label>
             <Input id="title" name="title" defaultValue={notice?.title ?? ""} placeholder="输入通知标题" maxLength={255} disabled={isPending} required />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="content" className="text-sm font-medium">正文 *</label>
+            <label htmlFor="content" className="text-sm font-medium">正文</label>
             <textarea
               id="content"
               name="content"

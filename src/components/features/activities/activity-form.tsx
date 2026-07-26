@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { createActivity, updateActivity } from "@/lib/actions/activities";
 import { timestamptzToLocal } from "@/lib/activity-timezone";
 import type { ActionResult } from "@/types/api";
@@ -21,13 +21,12 @@ export function ActivityForm({ activity }: { activity?: ActivityDetail }) {
 
   return (
     <Card>
-      <CardHeader><CardTitle>{isEdit ? "编辑活动" : "新建活动"}</CardTitle></CardHeader>
       <CardContent>
         <form action={formAction} className="flex flex-col gap-4">
           {isEdit && <input type="hidden" name="id" value={activity.id} />}
-          <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">活动标题 *</label><Input name="title" defaultValue={activity?.title ?? ""} maxLength={255} disabled={pending} required /></div>
+          <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">活动标题</label><Input name="title" defaultValue={activity?.title ?? ""} maxLength={255} disabled={pending} required /></div>
           <div className="grid grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">开始时间 *</label><Input name="startTime" type="datetime-local" defaultValue={activity?.start_time ? timestamptzToLocal(activity.start_time) : ""} disabled={pending} required /></div>
+            <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">开始时间</label><Input name="startTime" type="datetime-local" defaultValue={activity?.start_time ? timestamptzToLocal(activity.start_time) : ""} disabled={pending} required /></div>
             <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">结束时间</label><Input name="endTime" type="datetime-local" defaultValue={activity?.end_time ? timestamptzToLocal(activity.end_time) : ""} disabled={pending} /></div>
           </div>
           <div className="grid grid-cols-2 gap-4">

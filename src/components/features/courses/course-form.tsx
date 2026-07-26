@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { createCourse, updateCourse } from "@/lib/actions/courses";
 import { parseCourseSlots } from "@/lib/course-schedule";
 import type { ActionResult } from "@/types/api";
@@ -36,17 +36,16 @@ export function CourseForm({ course }: CourseFormProps) {
 
   return (
     <Card>
-      <CardHeader><CardTitle>{isEdit ? "编辑课程" : "新建课程"}</CardTitle></CardHeader>
       <CardContent>
         <form action={formAction} className="flex flex-col gap-4">
           {isEdit && <input type="hidden" name="id" value={course.id} />}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">课程名称 *</label><Input name="name" defaultValue={course?.name ?? ""} maxLength={200} disabled={pending} required /></div>
+            <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">课程名称</label><Input name="name" defaultValue={course?.name ?? ""} maxLength={200} disabled={pending} required /></div>
             <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">课程编号</label><Input name="code" defaultValue={course?.code ?? ""} maxLength={50} disabled={pending} /></div>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">学期 *</label><Input name="semester" defaultValue={course?.semester ?? ""} disabled={pending} required /></div>
+            <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">学期</label><Input name="semester" defaultValue={course?.semester ?? ""} disabled={pending} required /></div>
             <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">授课教师</label><Input name="teacher" defaultValue={course?.teacher ?? ""} maxLength={100} disabled={pending} /></div>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

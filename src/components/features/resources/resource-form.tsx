@@ -3,7 +3,7 @@
 import { useActionState, useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { createResource, updateResource, getResourceFileOptions } from "@/lib/actions/resources";
 import type { ActionResult } from "@/types/api";
 import type { ResourceDetail } from "@/lib/queries/resources";
@@ -27,11 +27,10 @@ export function ResourceForm({ resource }: ResourceFormProps) {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader><CardTitle>{isEdit ? "编辑资源" : "新建资源"}</CardTitle></CardHeader>
         <CardContent>
           <form action={formAction} className="flex flex-col gap-4">
             {isEdit && <input type="hidden" name="id" value={resource.id} />}
-            <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">标题 *</label><Input name="title" defaultValue={resource?.title ?? ""} maxLength={255} disabled={pending} required /></div>
+            <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">标题</label><Input name="title" defaultValue={resource?.title ?? ""} maxLength={255} disabled={pending} required /></div>
             <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">描述</label><textarea name="description" defaultValue={resource?.description ?? ""} rows={3} className="min-h-[80px] w-full rounded-[10px] border border-input bg-card px-4 py-3 text-sm" disabled={pending} /></div>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">分类</label>
