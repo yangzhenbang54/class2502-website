@@ -49,7 +49,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <div className="border-t border-white/[0.08] p-3">
           {user ? <UserMenu user={user} /> : (
             <div className="flex items-center gap-3 p-2">
-              <div className="h-8 w-8 rounded-full bg-white/5" />
+              <div className="h-8 w-8 rounded-full bg-[#0C111A]/5" />
               <div className="text-sm text-[#6F7A8C]">未登录</div>
             </div>
           )}

@@ -21,7 +21,7 @@ export function NavLink({ href, label, children }: NavLinkProps) {
         "flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-200",
         isActive
           ? "bg-accent/15 text-accent"
-          : "text-[#A8B1C0] hover:bg-white/[0.04] hover:text-[#F3F5F8]"
+          : "text-[#A8B1C0] hover:bg-[#0C111A]/[0.04] hover:text-[#F3F5F8]"
       )}
     >
       {children}

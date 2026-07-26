@@ -19,7 +19,7 @@ export function MobileNavLink({ href, label, children }: MobileNavLinkProps) {
       href={href}
       className={cn(
         "flex flex-col items-center gap-0.5 text-xs transition-colors",
-        isActive ? "text-primary" : "text-zinc-500"
+        isActive ? "text-primary" : "text-[#A8B1C0]"
       )}
     >
       {children}

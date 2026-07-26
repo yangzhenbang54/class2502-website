@@ -18,16 +18,16 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
 
   return <div className="space-y-6">
     <div className="flex items-center justify-between"><div><h1 className="text-2xl font-semibold">学生管理</h1><p className="mt-1 text-sm text-muted-foreground">共 {count ?? 0} 名学生</p></div><Button asChild><Link href="/admin/students/new"><Plus className="mr-1.5 h-4 w-4" strokeWidth={1.5} />新建学生</Link></Button></div>
-    <div className="overflow-x-auto rounded-2xl border border-zinc-100 bg-white shadow-sm">
+    <div className="overflow-x-auto rounded-2xl border border-white/[0.06] bg-[#0C111A] shadow-sm">
       <table className="w-full text-sm">
-        <thead className="border-b border-zinc-100 bg-zinc-50 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        <thead className="border-b border-white/[0.06] bg-[#0F1620] text-xs font-medium uppercase tracking-wider text-muted-foreground">
           <tr><th className="px-4 py-3 text-left">学号</th><th className="px-4 py-3 text-left">姓名</th><th className="px-4 py-3 text-left">角色</th><th className="px-4 py-3 text-left">状态</th><th className="px-4 py-3 text-left">密码</th><th className="px-4 py-3 text-left">最后登录</th></tr>
         </thead>
-        <tbody className="divide-y divide-zinc-50">
+        <tbody className="divide-y divide-white/[0.04]">
           {students.map((s) => {
             const roles = s["roles"] as { slug: string; name: string } | null;
             return (
-              <tr key={s["id"] as string} className="hover:bg-zinc-50/50">
+              <tr key={s["id"] as string} className="hover:bg-[#0F1620]/50">
                 <td className="px-4 py-3 font-mono text-xs">{s["student_id"] as string}</td>
                 <td className="px-4 py-3"><Link href={`/admin/students/${s["id"]}`} className="font-medium hover:text-primary">{s["name"] as string}</Link></td>
                 <td className="px-4 py-3 text-xs">{roles?.name ?? "—"}</td>

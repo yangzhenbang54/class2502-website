@@ -13,8 +13,8 @@ export default async function AdminDashboardPage() {
       )}
     </div>
     <div className="flex flex-wrap gap-3">
-      <Link href="/admin/students" className="rounded-2xl border border-zinc-100 bg-white p-4 text-sm font-medium shadow-sm hover:shadow-md">学生管理 →</Link>
-      <Link href="/admin/trash" className="rounded-2xl border border-zinc-100 bg-white p-4 text-sm font-medium shadow-sm hover:shadow-md">回收站 →</Link>
+      <Link href="/admin/students" className="rounded-2xl border border-white/[0.06] bg-[#0C111A] p-4 text-sm font-medium shadow-sm hover:shadow-md">学生管理 →</Link>
+      <Link href="/admin/trash" className="rounded-2xl border border-white/[0.06] bg-[#0C111A] p-4 text-sm font-medium shadow-sm hover:shadow-md">回收站 →</Link>
     </div>
   </div>;
 }

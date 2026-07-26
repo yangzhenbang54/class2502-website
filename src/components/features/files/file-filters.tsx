@@ -38,7 +38,7 @@ export function FileFilters() {
           <button
             key={opt.value}
             onClick={() => updateParams("type", opt.value)}
-            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${currentType === opt.value ? "bg-primary text-primary-foreground" : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"}`}
+            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${currentType === opt.value ? "bg-primary text-primary-foreground" : "bg-white/[0.04] text-[#A8B1C0] hover:bg-white/[0.06]"}`}
           >
             {opt.label}
           </button>

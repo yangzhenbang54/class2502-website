@@ -19,7 +19,7 @@ export function AnimatedBorder({ children, className }: AnimatedBorderProps) {
 
   if (reduce) {
     return (
-      <div className={cn("rounded-2xl border border-zinc-200/60 bg-white p-8 shadow-sm", className)}>
+      <div className={cn("rounded-2xl border border-white/[0.08]/60 bg-[#0C111A] p-8 shadow-sm", className)}>
         {children}
       </div>
     );
@@ -35,7 +35,7 @@ export function AnimatedBorder({ children, className }: AnimatedBorderProps) {
         animate={{ rotate: 360 }}
         transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
       />
-      <div className="relative rounded-2xl bg-white p-8 shadow-sm">{children}</div>
+      <div className="relative rounded-2xl bg-[#0C111A] p-8 shadow-sm">{children}</div>
     </div>
   );
 }

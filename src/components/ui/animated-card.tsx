@@ -34,7 +34,7 @@ export function AnimatedCard({ children, className, glowColor = "rgba(59,130,246
     <motion.div
       ref={ref}
       onMouseMove={handleMouseMove}
-      className={cn("group relative overflow-hidden rounded-2xl border border-zinc-200/60 bg-white shadow-sm transition-shadow hover:shadow-md", className)}
+      className={cn("group relative overflow-hidden rounded-2xl border border-white/[0.08]/60 bg-[#0C111A] shadow-sm transition-shadow hover:shadow-md", className)}
     >
       {!reduce && (
         <motion.div

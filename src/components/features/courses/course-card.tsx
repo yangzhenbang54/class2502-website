@@ -13,7 +13,7 @@ export function CourseCard({ course }: CourseCardProps) {
   return (
     <Link
       href={`/courses/${course.id}`}
-      className="block rounded-2xl border border-zinc-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+      className="block rounded-2xl border border-white/[0.06] bg-[#0C111A] p-5 shadow-sm transition-shadow hover:shadow-md"
     >
       <div className="flex items-center gap-3">
         <div className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: course.color ?? "#3B82F6" }} />
@@ -30,7 +30,7 @@ export function CourseCard({ course }: CourseCardProps) {
             </div>
           )}
         </div>
-        {course.course_type && <span className="shrink-0 rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600">{course.course_type}</span>}
+        {course.course_type && <span className="shrink-0 rounded-full bg-white/[0.04] px-2 py-0.5 text-[11px] font-medium text-[#A8B1C0]">{course.course_type}</span>}
       </div>
     </Link>
   );

@@ -44,7 +44,7 @@ export function NoticeFilters() {
             className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
               currentCategory === cat.value
                 ? "bg-primary text-primary-foreground"
-                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                : "bg-white/[0.04] text-[#A8B1C0] hover:bg-white/[0.06]"
             }`}
           >
             {cat.label}

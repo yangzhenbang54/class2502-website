@@ -54,8 +54,8 @@ export default async function ActivityDetailPage({ params }: Props) {
               <h3 className="mb-3 text-sm font-medium">参与成员 ({registeredCount})</h3>
               <div className="flex flex-wrap gap-2">
                 {activity.members.filter((m) => m.status !== "cancelled").map((m) => (
-                  <div key={m.id} className="flex items-center gap-2 rounded-full bg-zinc-50 px-3 py-1.5 text-sm">
-                    <span className="h-5 w-5 rounded-full bg-zinc-200 text-[10px] font-medium flex items-center justify-center">{m.student?.name?.charAt(0) ?? "?"}</span>
+                  <div key={m.id} className="flex items-center gap-2 rounded-full bg-[#0F1620] px-3 py-1.5 text-sm">
+                    <span className="h-5 w-5 rounded-full bg-white/[0.08] text-[10px] font-medium flex items-center justify-center">{m.student?.name?.charAt(0) ?? "?"}</span>
                     <span>{m.student?.name ?? m.student_id}</span>
                   </div>
                 ))}

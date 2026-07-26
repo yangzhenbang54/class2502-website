@@ -48,7 +48,7 @@ export function ResourceForm({ resource }: ResourceFormProps) {
               {fileOptions.length === 0 ? (
                 <p className="text-sm text-muted-foreground">暂无可用文件，请先在文件中心上传文件</p>
               ) : (
-                <div className="max-h-48 space-y-1 overflow-y-auto rounded-xl border border-zinc-200 p-2">
+                <div className="max-h-48 space-y-1 overflow-y-auto rounded-xl border border-white/[0.08] p-2">
                   {fileOptions.map((f) => {
                     const isSelected = selectedIds.has(f.id);
                     return (
@@ -60,12 +60,12 @@ export function ResourceForm({ resource }: ResourceFormProps) {
                           setSelectedIds(next);
                         }}
                         disabled={pending}
-                        className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors ${isSelected ? "bg-primary/5 text-primary" : "hover:bg-zinc-50"}`}
+                        className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors ${isSelected ? "bg-primary/5 text-primary" : "hover:bg-[#0F1620]"}`}
                       >
                         <FileText className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                         <span className="flex-1 truncate">{f.original_name}</span>
                         <span className="shrink-0 text-xs text-muted-foreground">{f.file_type}</span>
-                        {isSelected ? <Check className="h-4 w-4 shrink-0 text-primary" /> : <div className="h-4 w-4 shrink-0 rounded border border-zinc-300" />}
+                        {isSelected ? <Check className="h-4 w-4 shrink-0 text-primary" /> : <div className="h-4 w-4 shrink-0 rounded border border-white/[0.12]" />}
                       </button>
                     );
                   })}

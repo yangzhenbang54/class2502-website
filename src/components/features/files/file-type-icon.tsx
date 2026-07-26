@@ -26,7 +26,7 @@ export function FileTypeIcon({ mimeType }: { mimeType: string }) {
     spreadsheet: "text-green-600",
     image: "text-purple-500",
     archive: "text-amber-600",
-    other: "text-zinc-400",
+    other: "text-[#6F7A8C]",
   };
   return <Icon className={`h-5 w-5 ${colors[cat] ?? colors["other"]}`} strokeWidth={1.5} />;
 }

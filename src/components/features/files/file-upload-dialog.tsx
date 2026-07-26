@@ -51,7 +51,7 @@ export function FileUploadDialog() {
           <DialogDescription>支持 PDF、Word、Excel、PPT、图片、压缩包，最大 50MB</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-4">
-          <label className="flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-zinc-200 p-8 text-center transition-colors hover:border-primary/50">
+          <label className="flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-white/[0.08] p-8 text-center transition-colors hover:border-primary/50">
             <Upload className="h-8 w-8 text-muted-foreground" strokeWidth={1.5} />
             <div><p className="text-sm font-medium">{file ? file.name : "点击选择文件"}</p>{file && <p className="mt-1 text-xs text-muted-foreground">{formatFileSize(file.size)}</p>}</div>
             <input type="file" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.7z,.txt,.csv,.jpg,.jpeg,.png,.webp" />

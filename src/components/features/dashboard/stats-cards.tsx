@@ -16,12 +16,12 @@ export function StatsCards({ stats }: StatsCardsProps) {
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       {STAT_ITEMS.map(({ key, label, icon: Icon }) => (
         <AnimatedCard key={key} className="flex items-center gap-4 p-5" glowColor="rgba(59,130,246,0.06)">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100">
-            <Icon className="h-5 w-5 text-zinc-500" strokeWidth={1.5} />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.04]">
+            <Icon className="h-5 w-5 text-[#A8B1C0]" strokeWidth={1.5} />
           </div>
           <div>
-            <p className="text-2xl font-semibold tabular-nums text-zinc-900">{stats[key]}</p>
-            <p className="text-xs font-medium text-zinc-500">{label}</p>
+            <p className="text-2xl font-semibold tabular-nums text-[#F3F5F8]">{stats[key]}</p>
+            <p className="text-xs font-medium text-[#A8B1C0]">{label}</p>
           </div>
         </AnimatedCard>
       ))}

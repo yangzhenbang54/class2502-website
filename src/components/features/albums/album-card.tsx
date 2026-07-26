@@ -4,12 +4,12 @@ import type { AlbumListItem } from "@/lib/queries/albums";
 
 export function AlbumCard({ album }: { album: AlbumListItem }) {
   return (
-    <Link href={`/albums/${album.id}`} className="group block overflow-hidden rounded-2xl border border-zinc-100 bg-white shadow-sm transition-shadow hover:shadow-md">
-      <div className="flex h-40 items-center justify-center bg-zinc-50">
+    <Link href={`/albums/${album.id}`} className="group block overflow-hidden rounded-2xl border border-white/[0.06] bg-[#0C111A] shadow-sm transition-shadow hover:shadow-md">
+      <div className="flex h-40 items-center justify-center bg-[#0F1620]">
         {album.cover_photo_url ? (
-          <div className="h-full w-full bg-zinc-100" />
+          <div className="h-full w-full bg-white/[0.04]" />
         ) : (
-          <ImageIcon className="h-10 w-10 text-zinc-300" strokeWidth={1} />
+          <ImageIcon className="h-10 w-10 text-[#4A5368]" strokeWidth={1} />
         )}
       </div>
       <div className="p-4">

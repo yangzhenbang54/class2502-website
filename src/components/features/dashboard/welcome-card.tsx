@@ -13,11 +13,11 @@ export function WelcomeCard({ user }: WelcomeCardProps) {
       <div className="flex items-center gap-4">
         <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-base font-semibold text-primary">{user.name.charAt(0)}</div>
         <div>
-          <p className="text-base font-medium text-zinc-900">{greeting}，{user.name}</p>
-          <p className="text-sm text-zinc-500">学号 {user.studentId} · {roleLabel}</p>
+          <p className="text-base font-medium text-[#F3F5F8]">{greeting}，{user.name}</p>
+          <p className="text-sm text-[#A8B1C0]">学号 {user.studentId} · {roleLabel}</p>
         </div>
       </div>
-      <div className="hidden text-sm text-zinc-400 sm:block">
+      <div className="hidden text-sm text-[#6F7A8C] sm:block">
         {new Date().toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric", weekday: "long" })}
       </div>
     </AnimatedCard>

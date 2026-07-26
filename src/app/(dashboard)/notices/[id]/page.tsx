@@ -54,7 +54,7 @@ export default async function NoticeDetailPage({ params }: Props) {
           </div>
 
           {canEdit && (
-            <div className="mt-8 flex gap-3 border-t border-zinc-100 pt-6">
+            <div className="mt-8 flex gap-3 border-t border-white/[0.06] pt-6">
               <Button variant="outline" asChild>
                 <Link href={`/notices/${notice.id}/edit`}>
                   <Pencil className="mr-1.5 h-4 w-4" strokeWidth={1.5} />

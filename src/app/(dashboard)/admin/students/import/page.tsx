@@ -110,7 +110,7 @@ export default function CSVImportPage() {
             <div className="max-h-96 overflow-y-auto">
               <table className="w-full text-sm">
                 <thead className="text-xs font-medium text-muted-foreground"><tr><th className="text-left">学号</th><th className="text-left">姓名</th><th className="text-left">状态</th></tr></thead>
-                <tbody className="divide-y divide-zinc-50">
+                <tbody className="divide-y divide-white/[0.04]">
                   {preview.map((r, i) => (
                     <tr key={i}><td className="py-1.5 font-mono text-xs">{r.studentId}</td><td className="py-1.5">{r.name}</td><td className="py-1.5">{r.status === "ok" ? <Badge variant="success">通过</Badge> : <Badge variant="destructive">{r.error ?? r.status}</Badge>}</td></tr>
                   ))}
