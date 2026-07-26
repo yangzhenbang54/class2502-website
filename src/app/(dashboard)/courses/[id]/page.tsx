@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Pencil, FileText } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { getCourseById } from "@/lib/queries/courses";
-import { parseCourseSchedule, getDayLabel, getTimeRange } from "@/lib/course-schedule";
+import { parseCourseSlots, getSlotLabel } from "@/lib/course-schedule";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +18,7 @@ export default async function CourseDetailPage({ params }: Props) {
   const course = await getCourseById(id);
   if (!course) notFound();
 
-  const schedule = parseCourseSchedule(course.schedule);
+  const slots = parseCourseSlots(course.schedule);
   const canEdit = user?.role === "class_committee" || user?.role === "admin";
 
   return (
@@ -47,13 +47,15 @@ export default async function CourseDetailPage({ params }: Props) {
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
-          {schedule && (
+          {slots.length > 0 && (
             <div>
               <h3 className="mb-2 text-sm font-medium">上课时间</h3>
-              <div className="inline-flex items-center gap-2 rounded-xl bg-zinc-50 px-4 py-2 text-sm">
-                <span className="font-medium">{getDayLabel(schedule)}</span>
-                <span className="text-muted-foreground">{getTimeRange(schedule)}</span>
-                <span className="text-xs text-muted-foreground">第{schedule.startPeriod}-{schedule.endPeriod}节</span>
+              <div className="flex flex-wrap gap-2">
+                {slots.map((s, i) => (
+                  <div key={i} className="inline-flex items-center gap-2 rounded-xl bg-zinc-50 px-4 py-2 text-sm">
+                    <span className="font-medium">{getSlotLabel(s)}</span>
+                  </div>
+                ))}
               </div>
             </div>
           )}

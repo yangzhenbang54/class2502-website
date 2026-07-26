@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight, MapPin, User } from "lucide-react";
 import { EmptyState } from "@/components/common/empty-state";
 import { BookOpen } from "lucide-react";
-import { parseCourseSchedule, getDayLabel, getTimeRange } from "@/lib/course-schedule";
+import { parseCourseSlots, getSlotLabel } from "@/lib/course-schedule";
 import type { CourseSummary } from "@/lib/queries/dashboard";
 
 interface TodayCoursesProps {
@@ -19,7 +19,7 @@ export function TodayCourses({ courses }: TodayCoursesProps) {
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
       {courses.map((course) => {
-        const schedule = parseCourseSchedule(course.schedule);
+        const slots = parseCourseSlots(course.schedule);
         return (
           <Link
             key={course.id}
@@ -37,9 +37,10 @@ export function TodayCourses({ courses }: TodayCoursesProps) {
               {course.classroom && (
                 <span className="flex items-center gap-1.5"><MapPin className="h-3 w-3" strokeWidth={1.5} />{course.classroom}</span>
               )}
-              {schedule && (
-                <span>{getDayLabel(schedule)} {getTimeRange(schedule)}</span>
-              )}
+              {slots.length > 0 && slots.slice(0, 2).map((s, i) => (
+                <span key={i}>{getSlotLabel(s)}</span>
+              ))}
+              {slots.length > 2 && <span className="text-zinc-400">还有 {slots.length - 2} 个时间段</span>}
             </div>
           </Link>
         );
