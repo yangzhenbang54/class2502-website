@@ -48,15 +48,27 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  if (user && isAuthPage) {
-    // Already logged in → check if password change is required
-    const { data: student } = await supabase
-      .from("students")
-      .select("password_changed_at")
-      .eq("id", user.id)
-      .single();
+  let account:
+    | { password_changed_at: string | null; is_active: boolean }
+    | null
+    | undefined;
 
-    if (student && !student.password_changed_at) {
+  if (user && (isAuthPage || isProtected)) {
+    const { data } = await supabase
+      .from("students")
+      .select("password_changed_at, is_active")
+      .eq("id", user.id)
+      .maybeSingle();
+    account = data;
+
+    if (!account || !account.is_active) {
+      await supabase.auth.signOut();
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
+  }
+
+  if (user && isAuthPage) {
+    if (account && !account.password_changed_at) {
       return NextResponse.redirect(new URL("/change-password", request.url));
     }
 
@@ -64,14 +76,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (user && isProtected && !isChangePassword) {
-    // Check if password change is required for protected routes
-    const { data: student } = await supabase
-      .from("students")
-      .select("password_changed_at")
-      .eq("id", user.id)
-      .single();
-
-    if (student && !student.password_changed_at) {
+    if (account && !account.password_changed_at) {
       return NextResponse.redirect(new URL("/change-password", request.url));
     }
   }

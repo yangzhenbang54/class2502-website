@@ -5,11 +5,25 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAuth, requireRole } from "@/lib/auth";
 import { CreateActivitySchema } from "@/lib/validations/activities";
 import { localToTimestamptz } from "@/lib/activity-timezone";
-import type { ActionResult } from "@/types/api";
+import type { ActionResult, ErrorCode } from "@/types/api";
 import type { Database } from "@/types/database";
 
 type ActivityInsert = Database["public"]["Tables"]["activities"]["Insert"];
 type ActivityUpdate = Database["public"]["Tables"]["activities"]["Update"];
+
+function activityErrorCode(value?: string): ErrorCode {
+  switch (value) {
+    case "ACTIVITY_NOT_OPEN":
+    case "ALREADY_REGISTERED":
+    case "ACTIVITY_FULL":
+    case "NOT_FOUND":
+    case "AUTH_REQUIRED":
+    case "PERMISSION_DENIED":
+      return value;
+    default:
+      return "DATABASE_ERROR";
+  }
+}
 
 export async function createActivity(_prev: ActionResult<{ id: string }> | null, fd: FormData): Promise<ActionResult<{ id: string }>> {
   try {
@@ -57,7 +71,11 @@ export async function updateActivity(_prev: ActionResult<void> | null, fd: FormD
     const mp = fd.get("maxParticipants"); (upd as Record<string, unknown>)["max_participants"] = mp ? Number(mp) : null;
     if (Object.keys(upd as Record<string, unknown>).length === 0) return { success: false, error: { code: "VALIDATION_ERROR", message: "至少需要修改一个字段" } };
 
-    await supabase.from("activities").update(upd).eq("id", id);
+    const { error } = await supabase
+      .from("activities")
+      .update(upd)
+      .eq("id", id);
+    if (error) throw error;
     revalidatePath("/activities"); revalidatePath(`/activities/${id}`);
     return { success: true, data: undefined };
   } catch (e) { console.error("[updateActivity]", e); return { success: false, error: { code: "DATABASE_ERROR", message: "修改失败" } }; }
@@ -71,7 +89,11 @@ export async function deleteActivity(_prev: ActionResult<void> | null, fd: FormD
     const { data: existing } = await supabase.from("activities").select("organizer_id").eq("id", id).single();
     if (!existing) return { success: false, error: { code: "NOT_FOUND", message: "活动不存在" } };
     if (existing.organizer_id !== user.id && user.role !== "admin") return { success: false, error: { code: "PERMISSION_DENIED", message: "无权删除此活动" } };
-    await supabase.from("activities").update({ deleted_at: new Date().toISOString() }).eq("id", id);
+    const { error } = await supabase
+      .from("activities")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) throw error;
     revalidatePath("/activities");
     return { success: true, data: undefined };
   } catch (e) { console.error("[deleteActivity]", e); return { success: false, error: { code: "DATABASE_ERROR", message: "删除失败" } }; }
@@ -84,7 +106,7 @@ export async function joinActivity(activityId: string): Promise<ActionResult<{ i
     const { data, error } = await supabase.rpc("join_activity", { p_activity_id: activityId });
     if (error) throw error;
     const result = data as { success: boolean; error?: string; message?: string; data?: { id: string } };
-    if (!result.success) return { success: false, error: { code: result.error as never ?? "DATABASE_ERROR", message: result.message ?? "报名失败" } };
+    if (!result.success) return { success: false, error: { code: activityErrorCode(result.error), message: result.message ?? "报名失败" } };
     revalidatePath("/activities");
     return { success: true, data: { id: result.data!.id } };
   } catch (e) { console.error("[joinActivity]", e); return { success: false, error: { code: "DATABASE_ERROR", message: "报名失败" } }; }
@@ -97,7 +119,7 @@ export async function leaveActivity(activityId: string): Promise<ActionResult<{ 
     const { data, error } = await supabase.rpc("leave_activity", { p_activity_id: activityId });
     if (error) throw error;
     const result = data as { success: boolean; error?: string; message?: string; data?: { id: string } };
-    if (!result.success) return { success: false, error: { code: result.error as never ?? "DATABASE_ERROR", message: result.message ?? "取消失败" } };
+    if (!result.success) return { success: false, error: { code: activityErrorCode(result.error), message: result.message ?? "取消失败" } };
     revalidatePath("/activities");
     return { success: true, data: { id: result.data!.id } };
   } catch (e) { console.error("[leaveActivity]", e); return { success: false, error: { code: "DATABASE_ERROR", message: "取消失败" } }; }

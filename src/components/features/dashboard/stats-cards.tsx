@@ -1,9 +1,7 @@
 import { Users, BookOpen, Bell, Calendar } from "lucide-react";
 import type { DashboardStats } from "@/lib/queries/dashboard";
 
-interface StatsCardsProps {
-  stats: DashboardStats;
-}
+interface StatsCardsProps { stats: DashboardStats; }
 
 const STAT_ITEMS = [
   { key: "studentCount" as const, label: "班级人数", icon: Users },
@@ -16,17 +14,14 @@ export function StatsCards({ stats }: StatsCardsProps) {
   return (
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       {STAT_ITEMS.map(({ key, label, icon: Icon }) => (
-        <div
-          key={key}
-          className="flex flex-col gap-2 rounded-2xl border border-zinc-100 bg-white p-5 shadow-sm"
-        >
-          <div className="flex items-center gap-2">
-            <Icon className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              {label}
-            </p>
+        <div key={key} className="flex items-center gap-4 rounded-2xl border border-zinc-200/60 bg-white p-5 shadow-sm">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100">
+            <Icon className="h-5 w-5 text-zinc-500" strokeWidth={1.5} />
           </div>
-          <p className="text-2xl font-semibold tabular-nums">{stats[key]}</p>
+          <div>
+            <p className="text-2xl font-semibold tabular-nums text-zinc-900">{stats[key]}</p>
+            <p className="text-xs font-medium text-zinc-500">{label}</p>
+          </div>
         </div>
       ))}
     </div>

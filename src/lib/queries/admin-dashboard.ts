@@ -9,7 +9,23 @@ export interface AdminStats {
 
 export async function getAdminStats(): Promise<AdminStats> {
   const supabase = await createClient();
-  const tables = [
+  const [
+    totalStudents,
+    activeStudents,
+    inactiveStudents,
+    committeeCount,
+    adminCount,
+    courseCount,
+    noticeCount,
+    activityCount,
+    fileCount,
+    trashCourses,
+    trashNotices,
+    trashResources,
+    trashActivities,
+    trashAlbums,
+    trashFiles,
+  ] = await Promise.all([
     supabase.from("students").select("id", { count: "exact", head: true }),
     supabase.from("students").select("id", { count: "exact", head: true }).eq("is_active", true),
     supabase.from("students").select("id", { count: "exact", head: true }).eq("is_active", false),
@@ -19,20 +35,49 @@ export async function getAdminStats(): Promise<AdminStats> {
     supabase.from("notices").select("id", { count: "exact", head: true }).is("deleted_at", null),
     supabase.from("activities").select("id", { count: "exact", head: true }).is("deleted_at", null),
     supabase.from("files").select("id", { count: "exact", head: true }).is("deleted_at", null),
-    supabase.rpc("count_trash" as never),
+    supabase.from("courses").select("id", { count: "exact", head: true }).not("deleted_at", "is", null),
+    supabase.from("notices").select("id", { count: "exact", head: true }).not("deleted_at", "is", null),
+    supabase.from("resources").select("id", { count: "exact", head: true }).not("deleted_at", "is", null),
+    supabase.from("activities").select("id", { count: "exact", head: true }).not("deleted_at", "is", null),
+    supabase.from("albums").select("id", { count: "exact", head: true }).not("deleted_at", "is", null),
+    supabase.from("files").select("id", { count: "exact", head: true }).not("deleted_at", "is", null),
+  ]);
+  const results = [
+    totalStudents,
+    activeStudents,
+    inactiveStudents,
+    committeeCount,
+    adminCount,
+    courseCount,
+    noticeCount,
+    activityCount,
+    fileCount,
+    trashCourses,
+    trashNotices,
+    trashResources,
+    trashActivities,
+    trashAlbums,
+    trashFiles,
   ];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const results = await Promise.all(tables as any);
+  const failed = results.find((result) => result.error);
+  if (failed?.error) throw failed.error;
+
   return {
-    totalStudents: (results[0] as { count: number }).count ?? 0,
-    activeStudents: (results[1] as { count: number }).count ?? 0,
-    inactiveStudents: (results[2] as { count: number }).count ?? 0,
-    committeeCount: (results[3] as { count: number }).count ?? 0,
-    adminCount: (results[4] as { count: number }).count ?? 0,
-    courseCount: (results[5] as { count: number }).count ?? 0,
-    noticeCount: (results[6] as { count: number }).count ?? 0,
-    activityCount: (results[7] as { count: number }).count ?? 0,
-    fileCount: (results[8] as { count: number }).count ?? 0,
-    trashCount: 0,
+    totalStudents: totalStudents.count ?? 0,
+    activeStudents: activeStudents.count ?? 0,
+    inactiveStudents: inactiveStudents.count ?? 0,
+    committeeCount: committeeCount.count ?? 0,
+    adminCount: adminCount.count ?? 0,
+    courseCount: courseCount.count ?? 0,
+    noticeCount: noticeCount.count ?? 0,
+    activityCount: activityCount.count ?? 0,
+    fileCount: fileCount.count ?? 0,
+    trashCount:
+      (trashCourses.count ?? 0) +
+      (trashNotices.count ?? 0) +
+      (trashResources.count ?? 0) +
+      (trashActivities.count ?? 0) +
+      (trashAlbums.count ?? 0) +
+      (trashFiles.count ?? 0),
   };
 }

@@ -10,6 +10,71 @@ import type { ActionResult } from "@/types/api";
 
 const RESTORABLE_TABLES = ["courses", "notices", "resources", "activities", "albums", "files"] as const;
 type TrashTable = (typeof RESTORABLE_TABLES)[number];
+type StorageTarget = { bucket: "files" | "course-files" | "photos"; path: string };
+
+async function getStorageTargets(
+  table: TrashTable,
+  id: string
+): Promise<StorageTarget[]> {
+  const adminClient = createAdminClient();
+  switch (table) {
+    case "files": {
+      const { data } = await adminClient
+        .from("files")
+        .select("file_url")
+        .eq("id", id)
+        .maybeSingle();
+      return data?.file_url ? [{ bucket: "files", path: data.file_url }] : [];
+    }
+    case "courses": {
+      const { data } = await adminClient
+        .from("course_files")
+        .select("file_url")
+        .eq("course_id", id);
+      return (data ?? []).map((file) => ({
+        bucket: "course-files" as const,
+        path: file.file_url,
+      }));
+    }
+    case "albums": {
+      const { data } = await adminClient
+        .from("photos")
+        .select("url")
+        .eq("album_id", id);
+      return (data ?? []).map((photo) => ({
+        bucket: "photos" as const,
+        path: photo.url,
+      }));
+    }
+    default:
+      return [];
+  }
+}
+
+async function removeStorageTargets(
+  targets: StorageTarget[],
+  targetType: TrashTable,
+  targetId: string
+) {
+  const adminClient = createAdminClient();
+  for (const target of targets) {
+    const { error } = await adminClient.storage
+      .from(target.bucket)
+      .remove([target.path]);
+    if (!error) continue;
+    const { error: queueError } = await adminClient.from("cleanup_jobs").insert({
+      target_type: targetType,
+      target_id: targetId,
+      storage_bucket: target.bucket,
+      storage_path: target.path,
+      error_message: error.message,
+      status: "pending",
+    });
+    if (queueError) {
+      console.error("[cleanup job enqueue failed]", queueError);
+    }
+  }
+}
 
 async function deleteTrashItem(table: TrashTable, id: string) {
   const supabase = await createClient();
@@ -43,7 +108,7 @@ export async function createStudent(_prev: ActionResult<{ id: string; tempPasswo
     const admin = await requireRole("admin");
     const studentId = fd.get("studentId") as string;
     const name = fd.get("name") as string;
-    if (!/^\d{6}$/.test(studentId)) return { success: false, error: { code: "VALIDATION_ERROR", message: "学号为6位数字" } };
+    if (!/^\d{10}$/.test(studentId)) return { success: false, error: { code: "VALIDATION_ERROR", message: "学号为10位数字" } };
     if (!name || name.length > 100) return { success: false, error: { code: "VALIDATION_ERROR", message: "请输入有效姓名" } };
 
     const email = `${studentId}${AUTH_DOMAIN}`;
@@ -90,10 +155,21 @@ export async function toggleStudentActive(_prev: ActionResult<void> | null, fd: 
     }
 
     const adminClient = createAdminClient();
-    if (!newState) await adminClient.auth.admin.updateUserById(targetId, { ban_duration: "876600h" });
-    else await adminClient.auth.admin.updateUserById(targetId, { ban_duration: "none" });
+    const { error: authError } = !newState
+      ? await adminClient.auth.admin.updateUserById(targetId, { ban_duration: "876600h" })
+      : await adminClient.auth.admin.updateUserById(targetId, { ban_duration: "none" });
+    if (authError) throw authError;
 
-    await supabase.from("students").update({ is_active: newState }).eq("id", targetId);
+    const { error: updateError } = await adminClient
+      .from("students")
+      .update({ is_active: newState })
+      .eq("id", targetId);
+    if (updateError) {
+      await adminClient.auth.admin.updateUserById(targetId, {
+        ban_duration: newState ? "876600h" : "none",
+      });
+      throw updateError;
+    }
     await writeAuditLog(admin.id, newState ? "enable_student" : "disable_student", "students", targetId, { is_active: !newState }, { is_active: newState });
     revalidatePath("/admin/students");
     return { success: true, data: undefined };
@@ -151,7 +227,12 @@ export async function updateStudentRole(_prev: ActionResult<void> | null, fd: Fo
     const { data: role } = await supabase.from("roles").select("id").eq("slug", roleSlug).single();
     if (!role) return { success: false, error: { code: "NOT_FOUND", message: "角色不存在" } };
 
-    await supabase.from("students").update({ role_id: role.id }).eq("id", targetId);
+    const adminClient = createAdminClient();
+    const { error: updateError } = await adminClient
+      .from("students")
+      .update({ role_id: role.id })
+      .eq("id", targetId);
+    if (updateError) throw updateError;
     await writeAuditLog(admin.id, "update_role", "students", targetId, { role: oldRole }, { role: roleSlug });
     revalidatePath("/admin/students");
     return { success: true, data: undefined };
@@ -167,7 +248,8 @@ export async function restoreTrashItem(_prev: ActionResult<void> | null, fd: For
     const table = fd.get("table") as string;
     const id = fd.get("id") as string;
     if (!RESTORABLE_TABLES.includes(table as TrashTable)) return { success: false, error: { code: "VALIDATION_ERROR", message: "无效的表" } };
-    await restoreTrashItemById(table as TrashTable, id);
+    const { error } = await restoreTrashItemById(table as TrashTable, id);
+    if (error) throw error;
     await writeAuditLog(admin.id, "restore", table, id);
     revalidatePath("/admin/trash");
     return { success: true, data: undefined };
@@ -183,8 +265,11 @@ export async function permanentDelete(_prev: ActionResult<void> | null, fd: Form
     if (confirmText !== "永久删除") return { success: false, error: { code: "VALIDATION_ERROR", message: "请输入'永久删除'确认" } };
     if (!RESTORABLE_TABLES.includes(table as TrashTable)) return { success: false, error: { code: "VALIDATION_ERROR", message: "无效的表" } };
 
-    const { error } = await deleteTrashItem(table as TrashTable, id);
+    const safeTable = table as TrashTable;
+    const storageTargets = await getStorageTargets(safeTable, id);
+    const { error } = await deleteTrashItem(safeTable, id);
     if (error) throw error;
+    await removeStorageTargets(storageTargets, safeTable, id);
     await writeAuditLog(admin.id, "permanent_delete", table, id);
     revalidatePath("/admin/trash");
     return { success: true, data: undefined };

@@ -1,7 +1,10 @@
 import { Badge } from "@/components/ui/badge";
+import { getCommitteePosition } from "@/lib/committee";
 
-const MAP: Record<string, { v: "primary"|"default"; l: string }> = { admin: { v: "primary", l: "管理员" }, class_committee: { v: "primary", l: "班委" }, student: { v: "default", l: "同学" } };
-export function MemberRoleBadge({ role }: { role?: { slug: string; name: string } | null }) {
-  const c = MAP[role?.slug ?? ""] ?? MAP["student"]!;
-  return <Badge variant={c.v}>{role?.name ?? c.l}</Badge>;
+export function MemberRoleBadge({ studentId, role }: { studentId: string; role?: { slug: string; name: string } | null }) {
+  const position = getCommitteePosition(studentId);
+  if (position) return <Badge variant="primary">{position}</Badge>;
+  if (role?.slug === "admin") return <Badge variant="primary">管理员</Badge>;
+  // 普通学生不显示标签
+  return null;
 }

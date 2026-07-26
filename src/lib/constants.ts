@@ -1,5 +1,6 @@
 // Auth
-export const AUTH_DOMAIN = "@class2502.njue.edu.cn";
+export const AUTH_DOMAIN =
+  process.env["NEXT_PUBLIC_AUTH_DOMAIN"] ?? "@class2502.njue.edu.cn";
 
 // File upload limits
 export const MAX_AVATAR_SIZE = 2 * 1024 * 1024; // 2MB

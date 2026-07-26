@@ -69,12 +69,20 @@ export async function updateNotice(
     const parsed = UpdateNoticeSchema.safeParse({ id, ...raw });
     if (!parsed.success) return { success: false, error: { code: "VALIDATION_ERROR", message: parsed.error.errors.map((e) => e.message).join("; ") } };
 
-    await supabase.from("notices").update({
+    const noticeUpdate = {
       title: parsed.data.title, content: parsed.data.content,
       summary: parsed.data.summary, category: parsed.data.category,
       is_pinned: parsed.data.isPinned, is_published: parsed.data.isPublished,
-      published_at: parsed.data.isPublished ? new Date().toISOString() : undefined,
-    }).eq("id", id);
+      published_at:
+        parsed.data.isPublished === true && !existing.is_published
+          ? new Date().toISOString()
+          : undefined,
+    };
+    const { error } = await supabase
+      .from("notices")
+      .update(noticeUpdate)
+      .eq("id", id);
+    if (error) throw error;
 
     revalidatePath("/notices"); revalidatePath(`/notices/${id}`);
     return { success: true, data: undefined };
@@ -97,7 +105,11 @@ export async function deleteNotice(
     if (!existing) return { success: false, error: { code: "NOT_FOUND", message: "通知不存在" } };
     if (existing.author_id !== user.id && user.role !== "admin") return { success: false, error: { code: "PERMISSION_DENIED", message: "无权删除此通知" } };
 
-    await supabase.from("notices").update({ deleted_at: new Date().toISOString() }).eq("id", id);
+    const { error } = await supabase
+      .from("notices")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) throw error;
     revalidatePath("/notices");
     return { success: true, data: undefined };
   } catch (error) {

@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { ProfileForm } from "@/components/features/members/profile-form";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { MemberRoleBadge } from "@/components/features/members/member-role-badge";
 import { KeyRound } from "lucide-react";
 
 const BG_COLORS = ["bg-blue-50 text-blue-600","bg-green-50 text-green-600","bg-amber-50 text-amber-600","bg-purple-50 text-purple-600","bg-rose-50 text-rose-600"];
@@ -21,7 +21,7 @@ export default async function ProfilePage() {
         <div className="flex items-center gap-4">
           <div className={`flex h-14 w-14 items-center justify-center rounded-full text-xl font-medium ${bg}`}>{user.name.charAt(0)}</div>
           <div>
-            <div className="flex items-center gap-2"><h2 className="text-lg font-semibold">{user.name}</h2><Badge variant="primary">{user.roleName}</Badge></div>
+            <div className="flex items-center gap-2"><h2 className="text-lg font-semibold">{user.name}</h2><MemberRoleBadge studentId={user.studentId} role={{ slug: user.role, name: user.roleName }} /></div>
             <p className="text-sm text-muted-foreground">学号 {user.studentId}</p>
           </div>
         </div>

@@ -18,10 +18,10 @@ export function NavLink({ href, label, children }: NavLinkProps) {
     <Link
       href={href}
       className={cn(
-        "flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium transition-colors",
+        "flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-200",
         isActive
-          ? "bg-zinc-100 text-zinc-900"
-          : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+          ? "bg-zinc-900 text-white"
+          : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-700"
       )}
     >
       {children}

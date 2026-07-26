@@ -4,7 +4,7 @@ export const LoginSchema = z.object({
   studentId: z
     .string()
     .min(1, "请输入学号")
-    .regex(/^\d{6}$/, "学号为6位数字"),
+    .regex(/^\d{10}$/, "学号为10位数字"),
   password: z
     .string()
     .min(1, "请输入密码")

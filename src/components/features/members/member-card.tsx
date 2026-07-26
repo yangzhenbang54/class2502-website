@@ -10,7 +10,7 @@ export function MemberCard({ member }: { member: MemberListItem }) {
     <Link href={`/members/${member.id}`} className="flex items-center gap-4 rounded-2xl border border-zinc-100 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
       <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-medium ${bg}`}>{member.name.charAt(0)}</div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2"><span className="truncate text-sm font-medium">{member.name}</span><MemberRoleBadge role={member.role} /></div>
+        <div className="flex items-center gap-2"><span className="truncate text-sm font-medium">{member.name}</span><MemberRoleBadge studentId={member.student_id} role={member.role} /></div>
         <p className="text-xs text-muted-foreground">{member.student_id}{member.profiles?.nickname ? ` · ${member.profiles.nickname}` : ""}</p>
       </div>
     </Link>

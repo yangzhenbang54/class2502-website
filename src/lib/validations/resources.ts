@@ -2,30 +2,36 @@ import { z } from "zod";
 
 export const RESOURCE_CATEGORIES = ["exam", "note", "reference", "exercise", "other"] as const;
 
-export const CreateResourceSchema = z.object({
+const ExternalUrlSchema = z
+  .string()
+  .url("请输入有效链接")
+  .refine((value) => {
+    const protocol = new URL(value).protocol;
+    return protocol === "http:" || protocol === "https:";
+  }, "链接只允许使用 http 或 https");
+
+const ResourceFieldsSchema = z.object({
   title: z.string().min(1, "请输入资源标题").max(255),
   description: z.string().optional().or(z.literal("")),
   category: z.enum(RESOURCE_CATEGORIES, { message: "请选择有效分类" }).optional().default("other"),
   tags: z.string().optional().or(z.literal("")),
-  fileUrl: z.string().optional().or(z.literal("")),
-  fileType: z.string().max(50).optional().or(z.literal("")),
-  fileSize: z.coerce.number().int().min(0).optional(),
-  externalUrl: z.string().url("请输入有效链接").optional().or(z.literal("")),
+  fileId: z.string().uuid("请选择有效文件").optional().or(z.literal("")),
+  externalUrl: ExternalUrlSchema.optional().or(z.literal("")),
 });
 
-export const UpdateResourceSchema = z.object({
-  id: z.string().uuid(),
-  title: z.string().min(1).max(255).optional(),
-  description: z.string().optional().or(z.literal("")),
-  category: z.enum(RESOURCE_CATEGORIES).optional(),
-  tags: z.string().optional().or(z.literal("")),
-  fileUrl: z.string().optional().or(z.literal("")),
-  fileType: z.string().max(50).optional().or(z.literal("")),
-  fileSize: z.coerce.number().int().min(0).optional(),
-  externalUrl: z.string().url("请输入有效链接").optional().or(z.literal("")),
-}).refine((d) => {
+export const CreateResourceSchema = ResourceFieldsSchema.refine(
+  (data) => !(data.fileId && data.externalUrl),
+  { message: "文件和外部链接只能选择一种" }
+);
+
+export const UpdateResourceSchema = ResourceFieldsSchema.partial()
+  .extend({ id: z.string().uuid() })
+  .refine((data) => !(data.fileId && data.externalUrl), {
+    message: "文件和外部链接只能选择一种",
+  })
+  .refine((d) => {
   const { id: _, ...rest } = d;
-  return Object.values(rest).some((v) => v !== undefined && v !== "");
+  return Object.values(rest).some((v) => v !== undefined);
 }, { message: "至少需要修改一个字段" });
 
 export const ResourceQuerySchema = z.object({

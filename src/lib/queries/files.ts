@@ -3,6 +3,7 @@
  */
 import { createClient } from "@/lib/supabase/server";
 import type { FileQueryInput } from "@/lib/validations/files";
+import { getDirectoryMemberMap } from "@/lib/queries/member-directory";
 
 export interface FileListItem {
   id: string;
@@ -38,7 +39,7 @@ export async function getFiles(params: FileQueryInput): Promise<FilesPage> {
 
   let query = supabase
     .from("files")
-    .select("id, name, original_name, file_url, file_type, file_size, category, folder_path, download_count, created_at, uploader:students!files_uploaded_by_fkey(name, avatar_url)", { count: "exact" })
+    .select("id, name, original_name, file_url, file_type, file_size, category, folder_path, download_count, created_at, uploaded_by", { count: "exact" })
     .is("deleted_at", null);
 
   if (q) {
@@ -59,9 +60,31 @@ export async function getFiles(params: FileQueryInput): Promise<FilesPage> {
     .range(from, to);
 
   if (error) throw error;
+  const rows = data ?? [];
+  const directory = await getDirectoryMemberMap(
+    rows.map((file) => file.uploaded_by)
+  );
+  const items: FileListItem[] = rows.map((file) => {
+    const uploader = directory.get(file.uploaded_by);
+    return {
+      id: file.id,
+      name: file.name,
+      original_name: file.original_name,
+      file_url: file.file_url,
+      file_type: file.file_type,
+      file_size: file.file_size,
+      category: file.category,
+      folder_path: file.folder_path,
+      download_count: file.download_count,
+      created_at: file.created_at,
+      uploader: uploader
+        ? { name: uploader.name, avatar_url: uploader.avatarUrl }
+        : null,
+    };
+  });
 
   return {
-    items: (data as FileListItem[] | null) ?? [],
+    items,
     total: count ?? 0,
     page,
     pageSize,
@@ -73,11 +96,26 @@ export async function getFileById(id: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("files")
-    .select("id, name, original_name, file_url, file_type, file_size, uploader:students!files_uploaded_by_fkey(name)")
+    .select("id, name, original_name, file_url, file_type, file_size, category, folder_path, download_count, created_at, uploaded_by")
     .eq("id", id)
     .is("deleted_at", null)
     .single();
-  return (data as FileListItem | null) ?? null;
+  if (!data) return null;
+  const directory = await getDirectoryMemberMap([data.uploaded_by]);
+  const uploader = directory.get(data.uploaded_by);
+  return {
+    id: data.id,
+    name: data.name,
+    original_name: data.original_name,
+    file_url: data.file_url,
+    file_type: data.file_type,
+    file_size: data.file_size,
+    category: data.category,
+    folder_path: data.folder_path,
+    download_count: data.download_count,
+    created_at: data.created_at,
+    uploader: uploader ? { name: uploader.name, avatar_url: uploader.avatarUrl } : null,
+  } satisfies FileListItem;
 }
 
 export async function getFileFolders(): Promise<string[]> {

@@ -64,7 +64,11 @@ export async function updateCourse(_prev: ActionResult<void> | null, fd: FormDat
     }
     if (Object.keys(upd as Record<string, unknown>).length === 0) return { success: false, error: { code: "VALIDATION_ERROR", message: "至少需要修改一个字段" } };
 
-    await supabase.from("courses").update(upd).eq("id", id);
+    const { error } = await supabase
+      .from("courses")
+      .update(upd)
+      .eq("id", id);
+    if (error) throw error;
     revalidatePath("/courses"); revalidatePath(`/courses/${id}`);
     return { success: true, data: undefined };
   } catch (e) { console.error("[updateCourse]", e); return { success: false, error: { code: "DATABASE_ERROR", message: "修改失败" } }; }
@@ -75,7 +79,11 @@ export async function deleteCourse(_prev: ActionResult<void> | null, fd: FormDat
     await requireRole("class_committee", "admin");
     const id = fd.get("id") as string;
     const supabase = await createClient();
-    await supabase.from("courses").update({ deleted_at: new Date().toISOString() }).eq("id", id);
+    const { error } = await supabase
+      .from("courses")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) throw error;
     revalidatePath("/courses");
     return { success: true, data: undefined };
   } catch (e) { console.error("[deleteCourse]", e); return { success: false, error: { code: "DATABASE_ERROR", message: "删除失败" } }; }

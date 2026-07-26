@@ -3,6 +3,7 @@
  */
 import { createClient } from "@/lib/supabase/server";
 import type { CourseQueryInput } from "@/lib/validations/courses";
+import { getDirectoryMemberMap } from "@/lib/queries/member-directory";
 
 export interface CourseListItem {
   id: string;
@@ -76,7 +77,7 @@ export async function getCourseById(id: string): Promise<CourseDetail | null> {
 
   const { data: course } = await supabase
     .from("courses")
-    .select("*, creator:students!courses_created_by_fkey(name)")
+    .select("*")
     .eq("id", id)
     .is("deleted_at", null)
     .single();
@@ -85,15 +86,48 @@ export async function getCourseById(id: string): Promise<CourseDetail | null> {
 
   const { data: files } = await supabase
     .from("course_files")
-    .select("id, name, file_url, file_type, file_size, created_at, uploader:students!course_files_uploaded_by_fkey(name)")
+    .select("id, name, file_url, file_type, file_size, created_at, uploaded_by")
     .eq("course_id", id)
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
 
+  const directory = await getDirectoryMemberMap([
+    course.created_by,
+    ...(files ?? []).map((file) => file.uploaded_by),
+  ]);
+  const creator = course.created_by
+    ? directory.get(course.created_by)
+    : undefined;
+
   return {
-    ...(course as unknown as CourseListItem),
-    created_by: course.created_by as string | null,
-    creator: course.creator as { name: string } | null,
-    files: (files as CourseFileInfo[] | null) ?? [],
+    id: course.id,
+    name: course.name,
+    code: course.code,
+    semester: course.semester,
+    teacher: course.teacher,
+    description: course.description,
+    classroom: course.classroom,
+    credits: course.credits,
+    course_type: course.course_type,
+    color: course.color,
+    schedule: course.schedule as Record<string, unknown> | null,
+    created_at: course.created_at,
+    updated_at: course.updated_at,
+    created_by: course.created_by,
+    creator: creator ? { name: creator.name } : null,
+    files: (files ?? []).map((file) => {
+      const uploader = file.uploaded_by
+        ? directory.get(file.uploaded_by)
+        : undefined;
+      return {
+        id: file.id,
+        name: file.name,
+        file_url: file.file_url,
+        file_type: file.file_type,
+        file_size: file.file_size,
+        created_at: file.created_at,
+        uploader: uploader ? { name: uploader.name } : null,
+      };
+    }),
   };
 }

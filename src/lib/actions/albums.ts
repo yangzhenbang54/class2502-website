@@ -42,7 +42,11 @@ export async function updateAlbum(_prev: ActionResult<void> | null, fd: FormData
     const pub = fd.get("isPublished"); if (pub !== null) (upd as Record<string, unknown>)["is_published"] = pub === "true";
     if (Object.keys(upd as Record<string, unknown>).length === 0) return { success: false, error: { code: "VALIDATION_ERROR", message: "至少修改一个字段" } };
 
-    await supabase.from("albums").update(upd).eq("id", id);
+    const { error } = await supabase
+      .from("albums")
+      .update(upd)
+      .eq("id", id);
+    if (error) throw error;
     revalidatePath("/albums"); revalidatePath(`/albums/${id}`);
     return { success: true, data: undefined };
   } catch (e) { console.error("[updateAlbum]", e); return { success: false, error: { code: "DATABASE_ERROR", message: "修改失败" } }; }
@@ -56,7 +60,11 @@ export async function deleteAlbum(_prev: ActionResult<void> | null, fd: FormData
     const { data: existing } = await supabase.from("albums").select("created_by").eq("id", id).single();
     if (!existing) return { success: false, error: { code: "NOT_FOUND", message: "相册不存在" } };
     if (existing.created_by !== user.id && user.role !== "admin") return { success: false, error: { code: "PERMISSION_DENIED", message: "无权删除" } };
-    await supabase.from("albums").update({ deleted_at: new Date().toISOString() }).eq("id", id);
+    const { error } = await supabase
+      .from("albums")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) throw error;
     revalidatePath("/albums");
     return { success: true, data: undefined };
   } catch (e) { console.error("[deleteAlbum]", e); return { success: false, error: { code: "DATABASE_ERROR", message: "删除失败" } }; }

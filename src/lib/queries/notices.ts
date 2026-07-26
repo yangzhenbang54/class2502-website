@@ -4,6 +4,7 @@
  */
 import { createClient } from "@/lib/supabase/server";
 import type { NoticeQueryInput } from "@/lib/validations/notices";
+import { getDirectoryMemberMap } from "@/lib/queries/member-directory";
 
 /** Escape PostgREST ILIKE special characters: % _ \ */
 function escapeLike(str: string): string {
@@ -62,7 +63,7 @@ export async function getNotices(
 
   let query = supabase
     .from("notices")
-    .select("id, title, summary, category, is_pinned, is_published, published_at, created_at, updated_at, author:students!notices_author_id_fkey(name, avatar_url)", { count: "exact" })
+    .select("id, title, summary, category, is_pinned, is_published, published_at, created_at, updated_at, author_id", { count: "exact" })
     .is("deleted_at", null);
 
   // Students only see published notices
@@ -88,9 +89,28 @@ export async function getNotices(
     .range(from, to);
 
   if (error) throw error;
+  const rows = data ?? [];
+  const authors = await getDirectoryMemberMap(rows.map((row) => row.author_id));
+  const items: NoticeListItem[] = rows.map((row) => {
+    const author = authors.get(row.author_id);
+    return {
+      id: row.id,
+      title: row.title,
+      summary: row.summary,
+      category: row.category,
+      is_pinned: row.is_pinned,
+      is_published: row.is_published,
+      published_at: row.published_at,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      author: author
+        ? { name: author.name, avatar_url: author.avatarUrl }
+        : null,
+    };
+  });
 
   return {
-    items: (data as NoticeListItem[] | null) ?? [],
+    items,
     total: count ?? 0,
     page,
     pageSize,
@@ -110,7 +130,7 @@ export async function getNoticeById(
 
   let query = supabase
     .from("notices")
-    .select("*, author:students!notices_author_id_fkey(name, avatar_url)")
+    .select("*")
     .eq("id", id)
     .is("deleted_at", null);
 
@@ -118,6 +138,23 @@ export async function getNoticeById(
     query = query.eq("is_published", true);
   }
 
-  const { data } = await query.single();
-  return (data as NoticeDetail | null) ?? null;
+  const { data, error } = await query.maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const authors = await getDirectoryMemberMap([data.author_id]);
+  const author = authors.get(data.author_id);
+  return {
+    id: data.id,
+    title: data.title,
+    content: data.content,
+    summary: data.summary,
+    category: data.category,
+    is_pinned: data.is_pinned,
+    is_published: data.is_published,
+    published_at: data.published_at,
+    created_at: data.created_at,
+    updated_at: data.updated_at,
+    author_id: data.author_id,
+    author: author ? { name: author.name, avatar_url: author.avatarUrl } : null,
+  };
 }

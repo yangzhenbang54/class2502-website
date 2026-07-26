@@ -36,7 +36,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       .eq("id", user.id)
       .single();
     const s = student as StudentRow | null;
-    if (!s) return null;
+    if (!s || !s.is_active) return null;
 
     // Step 3: Get role
     const { data: role } = await supabase
@@ -58,7 +58,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       id: s.id,
       studentId: s.student_id,
       name: s.name,
-      email: s.email,
+      email: user.email ?? s.email,
       avatarUrl: s.avatar_url,
       role: (r?.slug as CurrentUser["role"]) ?? "student",
       roleName: r?.name ?? "学生",

@@ -47,12 +47,25 @@ export async function finalizeFileUpload(storagePath: string, originalName: stri
   try {
     const user = await requireRole("class_committee", "admin");
     const supabase = await createClient();
+    if (!storagePath.startsWith(`${user.id}/`)) {
+      return { success: false, error: { code: "PERMISSION_DENIED", message: "上传路径无效" } };
+    }
+    if (!originalName || isBannedExtension(originalName) || !isAllowedMime(fileType)) {
+      return { success: false, error: { code: "FILE_TYPE_NOT_ALLOWED", message: "不支持该文件类型" } };
+    }
+    if (fileSize <= 0 || fileSize > 50 * 1024 * 1024) {
+      return { success: false, error: { code: "FILE_TOO_LARGE", message: "文件大小无效" } };
+    }
 
     const { data: obj, error: statError } = await supabase.storage.from("files").createSignedUrl(storagePath, 10);
     if (statError || !obj) return { success: false, error: { code: "STORAGE_ERROR", message: "文件未上传成功，请重试" } };
 
     const { data: headData, error: headError } = await supabase.storage.from("files").download(storagePath);
     if (headError || !headData) { await supabase.storage.from("files").remove([storagePath]); return { success: false, error: { code: "STORAGE_ERROR", message: "无法验证文件内容" } }; }
+    if (headData.size !== fileSize) {
+      await supabase.storage.from("files").remove([storagePath]);
+      return { success: false, error: { code: "VALIDATION_ERROR", message: "文件大小与上传声明不一致" } };
+    }
 
     const head = new Uint8Array(await headData.arrayBuffer());
     const magic = Array.from(head.slice(0, 8)).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -114,7 +127,11 @@ export async function deleteFile(_prev: ActionResult<void> | null, fd: FormData)
     if (!file) return { success: false, error: { code: "NOT_FOUND", message: "文件不存在" } };
     if (file.uploaded_by !== user.id && user.role !== "admin") return { success: false, error: { code: "PERMISSION_DENIED", message: "无权删除此文件" } };
 
-    await supabase.from("files").update({ deleted_at: new Date().toISOString() }).eq("id", id);
+    const { error } = await supabase
+      .from("files")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) throw error;
     revalidatePath("/files");
     return { success: true, data: undefined };
   } catch (e) { console.error("[deleteFile]", e); return { success: false, error: { code: "DATABASE_ERROR", message: "删除失败" } }; }

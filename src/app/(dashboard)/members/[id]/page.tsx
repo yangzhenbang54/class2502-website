@@ -20,7 +20,7 @@ export default async function MemberDetailPage({ params }: Props) {
         <div className="flex items-center gap-4">
           <div className={`flex h-14 w-14 items-center justify-center rounded-full text-xl font-medium ${bg}`}>{member.name.charAt(0)}</div>
           <div>
-            <div className="flex items-center gap-2"><h1 className="text-lg font-semibold">{member.name}</h1><MemberRoleBadge role={member.role} /></div>
+            <div className="flex items-center gap-2"><h1 className="text-lg font-semibold">{member.name}</h1><MemberRoleBadge studentId={member.student_id} role={member.role} /></div>
             <p className="text-sm text-muted-foreground">{member.student_id}</p>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import type { ActivityQueryInput } from "@/lib/validations/activities";
+import { getDirectoryMemberMap } from "@/lib/queries/member-directory";
 
 export interface ActivityListItem {
   id: string;
@@ -39,7 +40,7 @@ export async function getActivities(params: ActivityQueryInput): Promise<{ items
 
   let query = supabase
     .from("activities")
-    .select("id, title, description, location, start_time, end_time, max_participants, status, cover_image_url, created_at, organizer:students!activities_organizer_id_fkey(name, avatar_url)", { count: "exact" })
+    .select("id, title, description, location, start_time, end_time, max_participants, status, cover_image_url, created_at, organizer_id", { count: "exact" })
     .is("deleted_at", null);
 
   if (status) query = query.eq("status", status);
@@ -50,7 +51,29 @@ export async function getActivities(params: ActivityQueryInput): Promise<{ items
     .range(from, to);
   if (error) throw error;
 
-  const items = (data as ActivityListItem[] | null) ?? [];
+  const rows = data ?? [];
+  const organizers = await getDirectoryMemberMap(
+    rows.map((activity) => activity.organizer_id)
+  );
+  const items: ActivityListItem[] = rows.map((activity) => {
+    const organizer = organizers.get(activity.organizer_id);
+    return {
+      id: activity.id,
+      title: activity.title,
+      description: activity.description,
+      location: activity.location,
+      start_time: activity.start_time,
+      end_time: activity.end_time,
+      max_participants: activity.max_participants,
+      status: activity.status,
+      cover_image_url: activity.cover_image_url,
+      created_at: activity.created_at,
+      organizer: organizer
+        ? { name: organizer.name, avatar_url: organizer.avatarUrl }
+        : null,
+      member_count: 0,
+    };
+  });
 
   // Batch fetch member counts
   if (items.length > 0) {
@@ -74,19 +97,56 @@ export async function getActivityById(id: string): Promise<ActivityDetail | null
   const supabase = await createClient();
   const { data: activity } = await supabase
     .from("activities")
-    .select("*, organizer:students!activities_organizer_id_fkey(name, avatar_url)")
+    .select("*")
     .eq("id", id).is("deleted_at", null).single();
   if (!activity) return null;
 
   const { data: members } = await supabase
     .from("activity_members")
-    .select("id, student_id, status, registered_at, student:students!activity_members_student_id_fkey(name, student_id, avatar_url)")
+    .select("id, student_id, status, registered_at")
     .eq("activity_id", id).order("registered_at", { ascending: true });
 
+  const directory = await getDirectoryMemberMap([
+    activity.organizer_id,
+    ...(members ?? []).map((member) => member.student_id),
+  ]);
+  const organizer = directory.get(activity.organizer_id);
+  const memberRows: ActivityMemberInfo[] = (members ?? []).map((member) => {
+    const student = directory.get(member.student_id);
+    return {
+      id: member.id,
+      student_id: member.student_id,
+      status: member.status,
+      registered_at: member.registered_at,
+      student: student
+        ? {
+            name: student.name,
+            student_id: student.studentId,
+            avatar_url: student.avatarUrl,
+          }
+        : null,
+    };
+  });
+
   return {
-    ...(activity as unknown as ActivityListItem),
-    organizer_id: activity.organizer_id as string,
-    members: (members as ActivityMemberInfo[] | null) ?? [],
+    id: activity.id,
+    title: activity.title,
+    description: activity.description,
+    location: activity.location,
+    start_time: activity.start_time,
+    end_time: activity.end_time,
+    max_participants: activity.max_participants,
+    status: activity.status,
+    cover_image_url: activity.cover_image_url,
+    created_at: activity.created_at,
+    organizer: organizer
+      ? { name: organizer.name, avatar_url: organizer.avatarUrl }
+      : null,
+    member_count: memberRows.filter((member) =>
+      ["registered", "attended"].includes(member.status)
+    ).length,
+    organizer_id: activity.organizer_id,
+    members: memberRows,
   };
 }
 

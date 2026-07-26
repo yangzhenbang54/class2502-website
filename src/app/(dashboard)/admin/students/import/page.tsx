@@ -48,7 +48,7 @@ export default function CSVImportPage() {
       const sid = cols[header.indexOf("student_id")] ?? "";
       const name = cols[header.indexOf("name")] ?? "";
 
-      if (!/^\d{6}$/.test(sid)) { rows.push({ studentId: sid || "(空)", name, status: "invalid_format", error: "学号格式错误" }); continue; }
+      if (!/^\d{10}$/.test(sid)) { rows.push({ studentId: sid || "(空)", name, status: "invalid_format", error: "学号格式错误" }); continue; }
       if (seenIds.has(sid)) { rows.push({ studentId: sid, name, status: "duplicate_in_csv", error: "CSV内重复" }); continue; }
       seenIds.add(sid);
       rows.push({ studentId: sid, name, status: "ok" });

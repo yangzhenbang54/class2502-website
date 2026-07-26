@@ -1,0 +1,2 @@
+-- Roles are seeded by migration 20260725000016_seed_roles.sql.
+-- Keep this file present so `supabase db reset` can run from scratch.

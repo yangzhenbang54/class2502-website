@@ -858,11 +858,13 @@ export type Database = {
       }
     }
     Functions: {
+      get_own_role_id: { Args: never; Returns: string }
       get_user_role: { Args: never; Returns: string }
       guard_last_admin: {
         Args: { p_action: string; p_target_id: string }
         Returns: Json
       }
+      is_active_user: { Args: never; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
       is_committee_or_admin: { Args: never; Returns: boolean }
       join_activity: { Args: { p_activity_id: string }; Returns: Json }
