@@ -688,6 +688,45 @@ export type Database = {
           },
         ]
       }
+      resource_files: {
+        Row: {
+          created_at: string
+          file_id: string
+          id: string
+          resource_id: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          file_id: string
+          id?: string
+          resource_id: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          file_id?: string
+          id?: string
+          resource_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resource_files_file_id_fkey"
+            columns: ["file_id"]
+            isOneToOne: false
+            referencedRelation: "files"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resource_files_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       resources: {
         Row: {
           category: string
