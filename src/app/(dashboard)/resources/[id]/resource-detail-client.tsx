@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { ResourceCategoryBadge } from "@/components/features/resources/resource-category-badge";
-import { prepareResourceAccess, getFileDownloadUrl, attachFilesToResource, removeFileFromResource, permanentDeleteFile, getResourceFileOptions } from "@/lib/actions/resources";
+import { prepareResourceAccess, getFileDownloadUrl, attachFilesToResource, removeFileFromResource, permanentDeleteFile, getResourceFileOptions, deleteResource } from "@/lib/actions/resources";
 import { prepareFileUpload, finalizeFileUpload } from "@/lib/actions/files";
 import { createClient } from "@/lib/supabase/client";
 import { formatFileSize } from "@/lib/validations/files";
@@ -152,6 +152,7 @@ export function ResourceDetailClient({ resource: initialResource, currentUserId,
                 </DialogContent>
               </Dialog>
               <Button variant="outline" asChild><Link href={`/resources/${resourceId}/edit`}><Pencil className="mr-1.5 h-4 w-4" />编辑</Link></Button>
+              <Button variant="outline" className="text-destructive hover:text-destructive" onClick={async () => { if (confirm("确定要删除此学习资源吗？")) { const fd = new FormData(); fd.set("id", resourceId); await deleteResource(null, fd); router.push("/resources"); } }}><Trash2 className="mr-1.5 h-4 w-4" />删除</Button>
             </div>
           )}
 
