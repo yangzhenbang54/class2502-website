@@ -3,21 +3,30 @@
 
 -- ============================================================
 -- record_resource_download: atomic download_count increment
+-- SECURITY DEFINER required because students lack UPDATE on resources
+-- but should be able to increment download_count.
+-- Strictly limited: only increments count, cannot modify other fields.
 -- ============================================================
 CREATE OR REPLACE FUNCTION public.record_resource_download(p_resource_id uuid)
 RETURNS void
 LANGUAGE plpgsql
-SECURITY INVOKER
-SET search_path = 'public'
+SECURITY DEFINER
+SET search_path = ''
 AS $$
 DECLARE
   v_resource record;
 BEGIN
+  -- Re-authenticate: caller must have a valid session
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Authentication required';
+  END IF;
+
   SELECT id, deleted_at INTO v_resource FROM public.resources WHERE id = p_resource_id;
   IF NOT FOUND OR v_resource.deleted_at IS NOT NULL THEN
     RAISE EXCEPTION 'Resource not found';
   END IF;
 
+  -- Only allowed operation: atomic increment
   UPDATE public.resources SET download_count = download_count + 1 WHERE id = p_resource_id;
 END;
 $$;

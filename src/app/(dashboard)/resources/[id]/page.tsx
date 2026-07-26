@@ -1,9 +1,9 @@
 import Link from "next/link"; import { notFound } from "next/navigation"; import { ArrowLeft, Pencil } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth"; import { getResourceById } from "@/lib/queries/resources";
-import { recordDownload } from "@/lib/actions/resources";
 import { ResourceCategoryBadge } from "@/components/features/resources/resource-category-badge";
 import { Button } from "@/components/ui/button"; import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { DownloadButton } from "./download-button";
 
 interface Props { params: Promise<{ id: string }>; }
 
@@ -22,9 +22,10 @@ export default async function ResourceDetailPage({ params }: Props) {
       <CardContent className="space-y-6">
         {resource.description && <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{resource.description}</p>}
         {resource.tags && resource.tags.length > 0 && <div className="flex flex-wrap gap-1.5">{resource.tags.map((t)=><Badge key={t} variant="default">{t}</Badge>)}</div>}
+
         <div className="flex gap-3">
           {resource.file_url && (
-            <form action={async()=>{"use server";await recordDownload(resource.id);}}><Button type="submit">下载文件</Button></form>
+            <DownloadButton resourceId={resource.id} />
           )}
           {canEdit && <Button variant="outline" asChild><Link href={`/resources/${id}/edit`}><Pencil className="mr-1.5 h-4 w-4" strokeWidth={1.5} />编辑</Link></Button>}
         </div>
@@ -32,3 +33,4 @@ export default async function ResourceDetailPage({ params }: Props) {
     </Card>
   </div>;
 }
+
