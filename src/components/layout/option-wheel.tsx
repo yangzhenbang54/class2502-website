@@ -114,7 +114,7 @@ export function OptionWheel() {
               onClick={() => { if (!isDragging) router.push(item.href); }}
               className={`flex w-full items-center gap-4 px-6 text-left transition-all duration-500 ${
                 isActive
-                  ? "mx-2 rounded-[14px] font-medium text-[#F3F5F8]"
+                  ? "font-medium text-[#F3F5F8]"
                   : "text-[#6F7A8C]"
               }`}
               style={{
@@ -122,7 +122,7 @@ export function OptionWheel() {
                 opacity: style.opacity,
                 transform: `scale(${style.scale})`,
                 ...(isActive ? {
-                  background: "linear-gradient(90deg, rgba(212,137,74,0.12) 0%, rgba(255,255,255,0.06) 30%, rgba(255,255,255,0.06) 100%)",
+                  background: "linear-gradient(90deg, rgba(212,137,74,0.15) 0%, rgba(212,137,74,0.06) 40%, transparent 100%)",
                 } : {}),
               }}
             >

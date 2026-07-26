@@ -13,14 +13,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className="flex min-h-screen bg-[#070A10]">
-      <aside className="hidden lg:flex lg:w-[248px] lg:flex-col glass-strong border-r-0 relative">
+      <aside className="hidden lg:flex lg:w-[248px] lg:flex-col bg-[#070A10] relative">
         <ParticlesBackground
           particleColors={["#D5894A", "#F3F5F8"]}
-          particleCount={100}
+          particleCount={150}
           particleSpread={10}
-          speed={0.06}
+          speed={0.08}
           alphaParticles={true}
-          particleBaseSize={80}
+          particleBaseSize={100}
           sizeRandomness={1}
           cameraDistance={20}
           disableRotation={false}
