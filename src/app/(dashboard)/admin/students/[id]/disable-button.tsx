@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { toggleStudentActive } from "@/lib/admin/audit";
+import { toggleStudentActive } from "@/lib/actions/admin";
 
 export function DisableButton({ studentId, isActive }: { studentId: string; isActive: boolean }) {
   const [state, action, pending] = useActionState(toggleStudentActive, null);

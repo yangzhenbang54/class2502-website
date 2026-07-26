@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireAuth, requireRole } from "@/lib/auth";
 import { CreateActivitySchema } from "@/lib/validations/activities";
+import { localToTimestamptz } from "@/lib/activity-timezone";
 import type { ActionResult } from "@/types/api";
 
 type QueryResult<T> = Promise<{ data: T | null; error: Error | null }>;
@@ -39,8 +40,10 @@ export async function createActivity(_prev: ActionResult<{ id: string }> | null,
 
     const { data, error } = await insertRow("activities", {
       title: p.data.title, description: p.data.description ?? null,
-      location: p.data.location ?? null, start_time: p.data.startTime,
-      end_time: p.data.endTime || null, max_participants: p.data.maxParticipants ?? null,
+      location: p.data.location ?? null,
+      start_time: localToTimestamptz(p.data.startTime),
+      end_time: p.data.endTime ? localToTimestamptz(p.data.endTime) : null,
+      max_participants: p.data.maxParticipants ?? null,
       status: p.data.status ?? "draft", organizer_id: user.id,
     });
     if (error) throw error;
@@ -64,8 +67,8 @@ export async function updateActivity(_prev: ActionResult<void> | null, fd: FormD
     const upd: Record<string, unknown> = {};
     const fields = ["title", "description", "location", "status"] as const;
     for (const f of fields) { const v = fd.get(f); if (v) upd[f] = v; }
-    const st = fd.get("startTime"); if (st) upd["start_time"] = st;
-    const et = fd.get("endTime"); upd["end_time"] = et || null;
+    const st = fd.get("startTime"); if (st) upd["start_time"] = localToTimestamptz(st as string);
+    const et = fd.get("endTime"); upd["end_time"] = et ? localToTimestamptz(et as string) : null;
     const mp = fd.get("maxParticipants"); upd["max_participants"] = mp ? Number(mp) : null;
     if (Object.keys(upd).length === 0) return { success: false, error: { code: "VALIDATION_ERROR", message: "至少需要修改一个字段" } };
 

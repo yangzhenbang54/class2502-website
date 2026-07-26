@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { restoreTrashItem, permanentDelete } from "@/lib/admin/audit";
+import { restoreTrashItem, permanentDelete } from "@/lib/actions/admin";
 import { useState } from "react";
 
 export function RestoreButton({ table, id }: { table: string; id: string }) {

@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { createStudent } from "@/lib/admin/audit";
+import { createStudent } from "@/lib/actions/admin";
 import type { ActionResult } from "@/types/api";
 
 export default function NewStudentPage() {
