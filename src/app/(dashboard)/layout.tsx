@@ -1,21 +1,11 @@
 export const dynamic = "force-dynamic";
 
+import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
-import { GraduationCap, LayoutDashboard, Bell, BookOpen, FileText, Users, Camera, Calendar, Folder, Settings } from "lucide-react";
-import { NavLink } from "@/components/layout/nav-link";
-import { MobileNavLink } from "@/components/layout/mobile-nav-link";
+import { GraduationCap, Settings } from "lucide-react";
+import { OptionWheel } from "@/components/layout/option-wheel";
+import { DockNav } from "@/components/layout/dock-nav";
 import { UserMenu } from "@/components/layout/user-menu";
-
-const NAV_ITEMS = [
-  { href: "/dashboard", label: "首页", icon: LayoutDashboard },
-  { href: "/notices", label: "通知", icon: Bell },
-  { href: "/courses", label: "课程", icon: BookOpen },
-  { href: "/resources", label: "学习资源", icon: FileText },
-  { href: "/members", label: "班级成员", icon: Users },
-  { href: "/albums", label: "班级相册", icon: Camera },
-  { href: "/activities", label: "活动", icon: Calendar },
-  { href: "/files", label: "文件中心", icon: Folder },
-] as const;
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
@@ -30,19 +20,16 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <span className="text-sm font-semibold text-[#F3F5F8]">金工2502</span>
         </div>
 
-        <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
-          {NAV_ITEMS.map((item) => (
-            <NavLink key={item.href} href={item.href} label={item.label}>
-              <item.icon className="h-4 w-4" strokeWidth={1.5} />
-            </NavLink>
-          ))}
-        </nav>
+        <div className="flex-1 overflow-hidden py-2">
+          <OptionWheel />
+        </div>
 
         {(user?.role === "admin") && (
           <div className="border-t border-white/[0.08] p-3">
-            <NavLink href="/admin" label="后台管理">
+            <Link href="/admin" className="flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium text-[#6F7A8C] transition-all hover:bg-white/[0.04] hover:text-[#F3F5F8]">
               <Settings className="h-4 w-4" strokeWidth={1.5} />
-            </NavLink>
+              后台管理
+            </Link>
           </div>
         )}
 
@@ -60,13 +47,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <div className="mx-auto max-w-[1400px] px-6 py-8 pb-24 lg:pb-8">{children}</div>
       </main>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-white/[0.08] bg-[#0C111A]/90 backdrop-blur-xl px-2 lg:hidden">
-        {NAV_ITEMS.slice(0, 5).map((item) => (
-          <MobileNavLink key={item.href} href={item.href} label={item.label}>
-            <item.icon className="h-5 w-5" strokeWidth={1.5} />
-          </MobileNavLink>
-        ))}
-      </nav>
+      <DockNav />
     </div>
   );
 }
