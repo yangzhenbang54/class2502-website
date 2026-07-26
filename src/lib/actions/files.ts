@@ -66,7 +66,7 @@ export async function prepareFileUpload(
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, "0");
-    const storagePath = `files/${year}/${month}/${crypto.randomUUID()}/${safeName}`;
+    const storagePath = `${user.id}/${year}/${month}/${crypto.randomUUID()}/${safeName}`;
 
     return { success: true, data: { storagePath, bucket: "files" } };
   } catch (error) {

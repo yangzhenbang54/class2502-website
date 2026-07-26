@@ -6,7 +6,7 @@ import { sanitizeFileName, isBannedExtension } from "@/lib/validations/files";
 import type { ActionResult } from "@/types/api";
 
 const ALLOWED_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_PHOTO_SIZE = 10 * 1024 * 1024;
+const MAX_PHOTO_SIZE = 6 * 1024 * 1024;  // 6MB — standard upload limit
 const MAX_PHOTOS_PER_BATCH = 10;
 
 function getTrustedImageMime(magic: string): string | null {
@@ -33,7 +33,7 @@ export async function preparePhotoUploads(albumId: string, files: { name: string
       if (isBannedExtension(f.name)) return { success: false, error: { code: "FILE_TYPE_NOT_ALLOWED", message: `${f.name}: 不支持的文件类型` } };
       const ext = f.name.split(".").pop()?.toLowerCase() ?? "jpg";
       const safeName = sanitizeFileName(f.name);
-      paths.push({ storagePath: `photos/${user.id}/${albumId}/${crypto.randomUUID()}.${ext}`, name: safeName, size: f.size, type: f.type });
+      paths.push({ storagePath: `${user.id}/${albumId}/${crypto.randomUUID()}.${ext}`, name: safeName, size: f.size, type: f.type });
     }
     return { success: true, data: { paths, bucket: "photos" as const } };
   } catch (e) {
@@ -88,10 +88,15 @@ export async function finalizePhotoUploads(albumId: string, uploads: { storagePa
 
 export async function getPhotoSignedUrl(photoId: string, transform?: { width: number; height: number }): Promise<ActionResult<{ signedUrl: string }>> {
   try {
-    await requireAuth();
+    const user = await requireAuth();
     const supabase = await createClient();
-    const { data: photo } = await (supabase.from("photos") as ReturnType<typeof supabase.from>).select("url").eq("id", photoId).single() as unknown as { data: { url: string } | null };
+    const { data: photo } = await (supabase.from("photos") as ReturnType<typeof supabase.from>).select("url, album_id").eq("id", photoId).single() as unknown as { data: { url: string; album_id: string } | null };
     if (!photo) return { success: false, error: { code: "NOT_FOUND", message: "照片不存在" } };
+
+    // Verify album permissions: must exist, not deleted, and published (for students)
+    const { data: album } = await (supabase.from("albums") as ReturnType<typeof supabase.from>).select("is_published, deleted_at").eq("id", photo.album_id).single() as unknown as { data: { is_published: boolean; deleted_at: string | null } | null };
+    if (!album || album.deleted_at) return { success: false, error: { code: "NOT_FOUND", message: "相册不存在" } };
+    if (user.role === "student" && !album.is_published) return { success: false, error: { code: "PERMISSION_DENIED", message: "无权查看" } };
 
     const tOpts = transform ? { transform: { width: transform.width, height: transform.height, resize: "cover" as const } } : undefined;
 

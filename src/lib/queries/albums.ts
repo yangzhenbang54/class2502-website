@@ -31,7 +31,7 @@ export async function getAlbums(params: AlbumQueryInput) {
 
   let query = supabase.from("albums")
     .select("id, title, description, cover_photo_url, photo_count, is_published, activity_id, created_at, creator:students!albums_created_by_fkey(name, avatar_url), activity:activities!albums_activity_id_fkey(title)", { count: "exact" })
-    .is("deleted_at", null).eq("is_published", true);
+    .is("deleted_at", null);
 
   if (q) query = query.ilike("title", `%${escapeLike(q)}%`);
   if (activityId) query = query.eq("activity_id", activityId);
