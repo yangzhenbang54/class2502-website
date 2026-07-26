@@ -1,21 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import { getPhotoSignedUrl, deletePhoto } from "@/lib/actions/photos";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/common/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Camera } from "lucide-react";
 import type { PhotoItem } from "@/lib/queries/albums";
 
-interface Props { photos: PhotoItem[]; albumId: string; canDelete: boolean; page: number; totalPages: number; }
+interface Props { photos: PhotoItem[]; canDelete: boolean; page: number; totalPages: number; }
 
 export function PhotoGrid({ photos, canDelete, page, totalPages }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [preview, setPreview] = useState<{ url: string; index: number } | null>(null);
   const [thumbnails, setThumbnails] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState<Record<string, boolean>>({});
+
+  // Auto-load thumbnails on mount / page change
+  useEffect(() => {
+    let cancelled = false;
+    const loadThumbnails = async () => {
+      for (const photo of photos) {
+        if (thumbnails[photo.id]) continue;
+        setLoading((prev) => ({ ...prev, [photo.id]: true }));
+        try {
+          const r = await getPhotoSignedUrl(photo.id, { width: 400, height: 400 });
+          if (!cancelled && r.success) {
+            setThumbnails((prev) => ({ ...prev, [photo.id]: r.data.signedUrl }));
+          }
+        } catch { /* ignore single failure */ }
+        if (!cancelled) setLoading((prev) => ({ ...prev, [photo.id]: false }));
+      }
+    };
+    loadThumbnails();
+    return () => { cancelled = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [photos.map((p) => p.id).join(",")]);
 
   if (photos.length === 0) return <EmptyState icon={Camera} title="暂无照片" description="上传照片后会在这里显示" />;
 
@@ -46,10 +69,12 @@ export function PhotoGrid({ photos, canDelete, page, totalPages }: Props) {
         {photos.map((photo, i) => (
           <div key={photo.id} className="group relative aspect-square overflow-hidden rounded-xl bg-zinc-100">
             {thumbnails[photo.id] ? (
-              // eslint-disable-next-line @next/next/no-img-element -- signed URLs are dynamic, cannot use next/image
+              // eslint-disable-next-line @next/next/no-img-element
               <img src={thumbnails[photo.id]} alt={photo.title ?? ""} className="h-full w-full object-cover cursor-pointer" onClick={() => openPreview(photo, i)} />
+            ) : loading[photo.id] ? (
+              <Skeleton className="h-full w-full" />
             ) : (
-              <button className="flex h-full w-full items-center justify-center text-xs text-muted-foreground" onClick={() => openPreview(photo, i)}>加载中...</button>
+              <button className="flex h-full w-full items-center justify-center text-xs text-muted-foreground" onClick={() => openPreview(photo, i)}>加载失败，点击重试</button>
             )}
             {canDelete && (
               <button onClick={(e) => { e.stopPropagation(); handleDelete(photo.id); }} className="absolute right-1 top-1 rounded-lg bg-black/40 p-1 text-white opacity-0 transition-opacity group-hover:opacity-100">
@@ -71,7 +96,7 @@ export function PhotoGrid({ photos, canDelete, page, totalPages }: Props) {
       {preview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90" onClick={() => setPreview(null)} onKeyDown={(e) => { if (e.key === "Escape") setPreview(null); }} tabIndex={0}>
           <button className="absolute right-4 top-4 text-sm text-white" onClick={() => setPreview(null)}>关闭</button>
-          {/* eslint-disable-next-line @next/next/no-img-element -- signed URL preview */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={preview.url} alt="" className="max-h-[90vh] max-w-[90vw] object-contain" onClick={(e) => e.stopPropagation()} />
           {preview.index > 0 && <button className="absolute left-4 text-white" onClick={(e) => { e.stopPropagation(); openPreview(photos[preview.index - 1]!, preview.index - 1); }}><ChevronLeft className="h-8 w-8" /></button>}
           {preview.index < photos.length - 1 && <button className="absolute right-4 text-white" onClick={(e) => { e.stopPropagation(); openPreview(photos[preview.index + 1]!, preview.index + 1); }}><ChevronRight className="h-8 w-8" /></button>}

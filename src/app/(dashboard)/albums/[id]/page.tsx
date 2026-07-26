@@ -43,7 +43,7 @@ export default async function AlbumDetailPage({ params, searchParams }: Props) {
           </div>
         </CardHeader>
         <CardContent>
-          <PhotoGrid photos={photos} albumId={id} canDelete={canEdit} page={page} totalPages={totalPages} />
+          <PhotoGrid photos={photos} canDelete={canEdit} page={page} totalPages={totalPages} />
         </CardContent>
       </Card>
     </div>
