@@ -1,7 +1,9 @@
 "use client";
 
 import { type ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { cardHover, btnTap, motionDuration, motionEase } from "@/lib/motion";
 
 interface BentoCardProps {
   children: ReactNode;
@@ -12,26 +14,34 @@ interface BentoCardProps {
 
 /**
  * MagicBento card — glass card with subtle copper spotlight effect on hover.
- * Used for dashboard bento grid layout.
+ * 映射 ExamCrafts DaisyUI card: outline 0.2s ease-in-out + hover:opacity-80
+ * 校园坐标系版本: y:-2px + shadow 扩散 + 虚线圆光晕
  */
 export function BentoCard({ children, className, glow = false, highlight = false }: BentoCardProps) {
+  const reduce = useReducedMotion();
+
   return (
-    <div
+    <motion.div
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#0C111A] p-6 shadow-sm transition-all duration-300 hover:border-white/[0.10] hover:shadow-md",
+        "group relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#0C111A] p-6 shadow-sm transition-shadow hover:border-white/[0.10] hover:shadow-md",
         highlight && "ring-1 ring-accent/20",
         className
       )}
+      whileHover={reduce ? undefined : cardHover}
+      whileTap={reduce ? undefined : btnTap}
     >
       {glow && (
-        <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        <div
+          className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 transition-opacity group-hover:opacity-100"
           style={{
             background: "radial-gradient(400px circle at 50% 0%, rgba(213,137,74,0.06), transparent 60%)",
+            transitionDuration: `${motionDuration.slow * 1000}ms`,
+            transitionTimingFunction: `cubic-bezier(${motionEase.standard.join(",")})`,
           }}
         />
       )}
       <div className="relative z-10">{children}</div>
-    </div>
+    </motion.div>
   );
 }
 

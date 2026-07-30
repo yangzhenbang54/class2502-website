@@ -7,6 +7,8 @@ import { OptionWheel } from "@/components/layout/option-wheel";
 import { DockNav } from "@/components/layout/dock-nav";
 import { UserMenu } from "@/components/layout/user-menu";
 import { ParticlesBackground } from "@/components/layout/particles-background";
+import { DashboardContent } from "@/components/motion/dashboard-content";
+import { AmbientGlow } from "@/components/motion/ambient-glow";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
@@ -57,7 +59,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </aside>
 
       <main className="flex-1 overflow-y-auto bg-[#0C111A]/60">
-        <div className="mx-auto max-w-[1400px] px-6 py-8 pb-24 lg:pb-8">{children}</div>
+        <AmbientGlow />
+        <div className="mx-auto max-w-[1400px] px-6 py-8 pb-24 lg:pb-8"><DashboardContent>{children}</DashboardContent></div>
       </main>
 
       <DockNav />

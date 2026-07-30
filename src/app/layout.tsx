@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { SITE_NAME, SITE_DESCRIPTION } from "@/lib/constants";
 import { ParticlesWrapper } from "@/components/layout/particles-wrapper";
 import { TargetCursorWrapper } from "@/components/layout/target-cursor-wrapper";
+import { MotionProvider } from "@/components/motion/motion-provider";
 import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
@@ -17,9 +18,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <body className={`${geist.variable} ${geistMono.variable} font-sans bg-[#070A10] text-[#F3F5F8]`}>
-        <ParticlesWrapper />
-        <TargetCursorWrapper />
-        <div className="relative z-10">{children}</div>
+        <MotionProvider>
+          <ParticlesWrapper />
+          <TargetCursorWrapper />
+          <div className="relative z-10">{children}</div>
+        </MotionProvider>
       </body>
     </html>
   );
