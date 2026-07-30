@@ -40,7 +40,7 @@ export default async function AdminTrashPage({ searchParams }: Props) {
 
   return <div className="space-y-6">
     <div><h1 className="text-2xl font-semibold">回收站</h1><p className="mt-1 text-sm text-muted-foreground">已删除的项目可在此恢复或永久删除</p></div>
-    <div className="flex gap-1.5">{[{v:"",l:"全部"},...TABLES.map((t)=>({v:t,l:t}))].map((o)=><a key={o.v} href={`/admin/trash?type=${o.v}`} className={`rounded-full px-3 py-1 text-xs font-medium ${filterTable===o.v?"bg-primary text-primary-foreground":"bg-white/[0.04] text-[#A8B1C0]"}`}>{o.l}</a>)}</div>
+    <div className="flex gap-1.5">{[{v:"",l:"全部"},...TABLES.map((t)=>({v:t,l:t}))].map((o)=><a key={o.v} href={`/admin/trash?type=${o.v}`} className={`rounded-full px-3 py-1 text-xs font-medium ${filterTable===o.v?"bg-primary text-primary-foreground":"bg-muted text-muted-foreground"}`}>{o.l}</a>)}</div>
     <div className="space-y-2">
       {filtered.map((item) => (
         <Card key={`${item.table}-${item.id}`}>

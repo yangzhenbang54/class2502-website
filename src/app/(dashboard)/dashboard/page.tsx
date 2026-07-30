@@ -32,12 +32,12 @@ export default async function DashboardPage() {
         {statItems.map((s) => (
           <BentoCard key={s.l} glow>
             <div className="flex items-center gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10">
-                <s.i className="h-5 w-5 text-accent" strokeWidth={1.5} />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+                <s.i className="h-5 w-5 text-primary" strokeWidth={1.5} />
               </div>
               <div>
                 <p className="text-2xl font-semibold tabular-nums">{s.v}</p>
-                <p className="text-xs text-[#6F7A8C]">{s.l}</p>
+                <p className="text-xs text-muted-foreground">{s.l}</p>
               </div>
             </div>
           </BentoCard>
@@ -47,7 +47,7 @@ export default async function DashboardPage() {
       {/* Wide notice card */}
       <BentoCard glow highlight>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-semibold text-[#F3F5F8]">最近通知</h2>
+          <h2 className="text-base font-semibold text-foreground">最近通知</h2>
         </div>
         <RecentNotices notices={notices} />
       </BentoCard>
@@ -55,11 +55,11 @@ export default async function DashboardPage() {
       {/* Two-column bottom */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <BentoCard glow>
-          <h2 className="mb-4 text-base font-semibold text-[#F3F5F8]">近期活动</h2>
+          <h2 className="mb-4 text-base font-semibold text-foreground">近期活动</h2>
           <UpcomingActivities activities={activities} />
         </BentoCard>
         <BentoCard glow>
-          <h2 className="mb-4 text-base font-semibold text-[#F3F5F8]">课程概览</h2>
+          <h2 className="mb-4 text-base font-semibold text-foreground">课程概览</h2>
           <TodayCourses courses={courses} />
         </BentoCard>
       </div>

@@ -14,7 +14,7 @@ export function ResourceFilters() {
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap gap-1.5">{CATS.map(c=><button key={c.v} onClick={()=>upd("category",c.v)} className={`rounded-full px-3 py-1 text-xs font-medium ${cat===c.v?"bg-primary text-primary-foreground":"bg-white/[0.04] text-[#A8B1C0] hover:bg-white/[0.06]"}`}>{c.l}</button>)}</div>
+      <div className="flex flex-wrap gap-1.5">{CATS.map(c=><button key={c.v} onClick={()=>upd("category",c.v)} className={`rounded-full px-3 py-1 text-xs font-medium ${cat===c.v?"bg-primary text-primary-foreground":"bg-muted text-muted-foreground hover:bg-muted/60"}`}>{c.l}</button>)}</div>
       <div className="relative w-full sm:w-60"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.5} /><Input placeholder="搜索资源..." defaultValue={q} className="pl-9" onKeyDown={(e)=>{if(e.key==="Enter") upd("q",(e.target as HTMLInputElement).value);}} /></div>
     </div>
   );

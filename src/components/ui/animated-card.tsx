@@ -15,7 +15,7 @@ interface AnimatedCardProps {
  * Cursor-following radial glow effect on hover.
  * Falls back to static card when reduced motion is preferred.
  */
-export function AnimatedCard({ children, className, glowColor = "rgba(59,130,246,0.12)" }: AnimatedCardProps) {
+export function AnimatedCard({ children, className, glowColor = "rgba(71,186,154,0.08)" }: AnimatedCardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -34,7 +34,7 @@ export function AnimatedCard({ children, className, glowColor = "rgba(59,130,246
     <motion.div
       ref={ref}
       onMouseMove={handleMouseMove}
-      className={cn("group relative overflow-hidden rounded-2xl border border-white/[0.08]/60 bg-[#0C111A] shadow-sm transition-shadow hover:shadow-md", className)}
+      className={cn("group relative overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md", className)}
     >
       {!reduce && (
         <motion.div

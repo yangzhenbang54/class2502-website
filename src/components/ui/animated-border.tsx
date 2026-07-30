@@ -19,7 +19,7 @@ export function AnimatedBorder({ children, className }: AnimatedBorderProps) {
 
   if (reduce) {
     return (
-      <div className={cn("rounded-2xl border border-white/[0.08]/60 bg-[#0C111A] p-8 shadow-sm", className)}>
+      <div className={cn("rounded-2xl border border-border bg-card p-8 shadow-sm", className)}>
         {children}
       </div>
     );
@@ -28,14 +28,14 @@ export function AnimatedBorder({ children, className }: AnimatedBorderProps) {
   return (
     <div className={cn("relative rounded-2xl p-[1px]", className)}>
       <motion.div
-        className="pointer-events-none absolute inset-0 rounded-2xl opacity-70"
+        className="pointer-events-none absolute inset-0 rounded-2xl opacity-50"
         style={{
-          background: "conic-gradient(from 0deg, #3b82f620, #3b82f640, #3b82f620, #3b82f605, #3b82f620)",
+          background: "conic-gradient(from 0deg, hsl(175 35% 48% / 0.12), hsl(175 35% 48% / 0.25), hsl(175 35% 48% / 0.12), hsl(175 35% 48% / 0.03), hsl(175 35% 48% / 0.12))",
         }}
         animate={{ rotate: 360 }}
         transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
       />
-      <div className="relative rounded-2xl bg-[#0C111A] p-8 shadow-sm">{children}</div>
+      <div className="relative rounded-2xl bg-card p-8 shadow-sm">{children}</div>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import type { ResourceListItem } from "@/lib/queries/resources";
 
 export function ResourceCard({ resource }: { resource: ResourceListItem }) {
   return (
-    <Link href={`/resources/${resource.id}`} className="block rounded-2xl border border-white/[0.06] bg-[#0C111A] p-5 shadow-sm transition-shadow hover:shadow-md">
+    <Link href={`/resources/${resource.id}`} className="block rounded-2xl border border-border bg-card p-5 shadow-sm transition-shadow hover:shadow-md">
       <div className="flex items-start justify-between gap-2">
         <h3 className="truncate text-sm font-medium">{resource.title}</h3>
         <ResourceCategoryBadge category={resource.category} />

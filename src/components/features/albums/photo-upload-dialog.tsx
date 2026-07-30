@@ -56,7 +56,7 @@ export function PhotoUploadDialog({ albumId }: { albumId: string }) {
         <DialogHeader><DialogTitle>上传照片</DialogTitle><DialogDescription>支持 JPEG、PNG、WebP，单张最大 10MB，一次最多 10 张</DialogDescription></DialogHeader>
         <div className="flex flex-col gap-3">
           <input ref={inputRef} type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
-          <button onClick={() => inputRef.current?.click()} className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-white/[0.08] p-8 text-center hover:border-primary/50">
+          <button onClick={() => inputRef.current?.click()} className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-border p-8 text-center hover:border-primary/50">
             <Upload className="h-8 w-8 text-muted-foreground" strokeWidth={1.5} />
             <span className="text-sm">{files.length > 0 ? `已选择 ${files.length} 张` : "点击选择照片"}</span>
           </button>

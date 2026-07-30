@@ -19,13 +19,13 @@ interface UserMenuProps {
 export function UserMenu({ user }: UserMenuProps) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-[10px] p-2 text-left transition-colors hover:bg-[#0C111A]/5 focus:outline-none">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0C111A]/10 text-xs font-medium text-white">
+      <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-[10px] p-2 text-left transition-colors hover:bg-muted focus:outline-none">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary">
           {user.name.charAt(0)}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-white">{user.name}</p>
-          <p className="truncate text-xs text-[#6F7A8C]">{user.studentId}</p>
+          <p className="truncate text-sm font-medium text-foreground">{user.name}</p>
+          <p className="truncate text-xs text-muted-foreground">{user.studentId}</p>
         </div>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" className="w-56">

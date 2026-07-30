@@ -2,20 +2,20 @@
 
 import type { ReactNode } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import { pageEnter } from "@/lib/motion";
+import { pageRoute } from "@/lib/motion";
 
 interface PageTransitionProps {
   children: ReactNode;
-  /** 路由 key — 通常用 pathname */
+  /** 路由 key — 使用 pathname 确保唯一 */
   routeKey: string;
 }
 
 /**
- * PageTransition — 页面切换包装器
+ * PageTransition — 页面路由切换（0.2s easeOut fade）
  *
- * ExamCrafts 使用 Vue <Transition> + .page-leave-active { 0.2s ease }
- * 校园坐标系扩展为 fade + blur + Y offset (entrance: 520ms + 退场: 180ms)
- * 不拖慢导航——退场极短，入场从 blur 到 sharp 有信息感。
+ * 已验证: ExamCrafts Vue <Transition> + .page-leave-active { 0.2s ease }
+ * 无 blur、无 Y offset、无 stagger。
+ * Reduced motion → 直接显示。
  */
 export function PageTransition({ children, routeKey }: PageTransitionProps) {
   const reduce = useReducedMotion();
@@ -26,7 +26,7 @@ export function PageTransition({ children, routeKey }: PageTransitionProps) {
     <AnimatePresence mode="wait">
       <motion.div
         key={routeKey}
-        variants={pageEnter}
+        variants={pageRoute}
         initial="hidden"
         animate="visible"
         exit="exit"

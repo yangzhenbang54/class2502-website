@@ -24,7 +24,7 @@ export function TodayCourses({ courses }: TodayCoursesProps) {
           <Link
             key={course.id}
             href={`/courses/${course.id}`}
-            className="flex flex-col gap-3 rounded-2xl border border-white/[0.06] bg-[#0C111A] p-5 shadow-sm transition-shadow hover:shadow-md"
+            className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-sm transition-shadow hover:shadow-md"
           >
             <div className="flex items-center gap-3">
               <div className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: course.color ?? "#3B82F6" }} />
@@ -40,7 +40,7 @@ export function TodayCourses({ courses }: TodayCoursesProps) {
               {slots.length > 0 && slots.slice(0, 2).map((s, i) => (
                 <span key={i}>{getSlotLabel(s)}</span>
               ))}
-              {slots.length > 2 && <span className="text-[#6F7A8C]">还有 {slots.length - 2} 个时间段</span>}
+              {slots.length > 2 && <span className="text-muted-foreground">还有 {slots.length - 2} 个时间段</span>}
             </div>
           </Link>
         );

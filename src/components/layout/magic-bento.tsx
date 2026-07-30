@@ -3,7 +3,7 @@
 import { type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
-import { cardHover, btnTap, motionDuration, motionEase } from "@/lib/motion";
+import { cardHover, btnTap } from "@/lib/motion";
 
 interface BentoCardProps {
   children: ReactNode;
@@ -13,9 +13,11 @@ interface BentoCardProps {
 }
 
 /**
- * MagicBento card — glass card with subtle copper spotlight effect on hover.
- * 映射 ExamCrafts DaisyUI card: outline 0.2s ease-in-out + hover:opacity-80
- * 校园坐标系版本: y:-2px + shadow 扩散 + 虚线圆光晕
+ * MagicBento card — 暖白卡片
+ *
+ * 映射 ExamCrafts DaisyUI card: outline 0.2s ease-in-out + hover 背景/边框变化
+ * hover: 轻微上浮 (max -1px) + 边框对比度增强
+ * press: 仅可点击卡片使用，纯信息卡片禁用
  */
 export function BentoCard({ children, className, glow = false, highlight = false }: BentoCardProps) {
   const reduce = useReducedMotion();
@@ -23,8 +25,8 @@ export function BentoCard({ children, className, glow = false, highlight = false
   return (
     <motion.div
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#0C111A] p-6 shadow-sm transition-shadow hover:border-white/[0.10] hover:shadow-md",
-        highlight && "ring-1 ring-accent/20",
+        "group relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm transition-shadow hover:border-border/70 hover:shadow-md",
+        highlight && "ring-1 ring-primary/15",
         className
       )}
       whileHover={reduce ? undefined : cardHover}
@@ -32,11 +34,9 @@ export function BentoCard({ children, className, glow = false, highlight = false
     >
       {glow && (
         <div
-          className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 transition-opacity group-hover:opacity-100"
+          className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100"
           style={{
-            background: "radial-gradient(400px circle at 50% 0%, rgba(213,137,74,0.06), transparent 60%)",
-            transitionDuration: `${motionDuration.slow * 1000}ms`,
-            transitionTimingFunction: `cubic-bezier(${motionEase.standard.join(",")})`,
+            background: "radial-gradient(300px circle at 50% 0%, rgba(113,186,154,0.04), transparent 60%)",
           }}
         />
       )}

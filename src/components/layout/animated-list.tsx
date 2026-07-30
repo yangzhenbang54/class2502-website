@@ -28,9 +28,9 @@ export function AnimatedList({ children, className, delay = 0.04 }: AnimatedList
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
-            duration: motionDuration.entrance,
+            duration: motionDuration.route,
             delay: i * delay,
-            ease: motionEase.entrance,
+            ease: motionEase.easeOut,
           }}
         >
           {child}

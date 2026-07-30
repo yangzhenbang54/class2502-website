@@ -34,7 +34,7 @@ export function RecentNotices({ notices }: RecentNoticesProps) {
           <Link
             key={notice.id}
             href={`/notices/${notice.id}`}
-            className="flex items-center gap-3 rounded-2xl border border-white/[0.06] bg-[#0C111A] p-4 shadow-sm transition-shadow hover:shadow-md"
+            className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-shadow hover:shadow-md"
           >
             {notice.is_pinned && (
               <Pin className="h-4 w-4 shrink-0 text-amber-500" strokeWidth={1.5} />

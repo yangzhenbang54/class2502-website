@@ -50,7 +50,7 @@ export function DockNav() {
       className="fixed bottom-3 left-1/2 z-50 -translate-x-1/2 lg:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 8px)" }}
     >
-      <div className="flex items-end gap-0.5 rounded-2xl border border-white/[0.10] bg-[#0F1620]/90 px-2 py-2 shadow-2xl backdrop-blur-xl">
+      <div className="flex items-end gap-0.5 rounded-2xl border border-border bg-card/90 px-2 py-2 shadow-lg backdrop-blur-xl">
         {ITEMS.map((item, i) => {
           const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
           const scale = getScale(i);
@@ -65,7 +65,7 @@ export function DockNav() {
               <Link
                 href={item.href}
                 className={`flex flex-col items-center gap-0.5 px-1.5 py-1 text-[10px] transition-colors ${
-                  isActive ? "text-accent" : "text-[#6F7A8C]"
+                  isActive ? "text-primary" : "text-muted-foreground"
                 }`}
                 aria-label={item.label}
               >
