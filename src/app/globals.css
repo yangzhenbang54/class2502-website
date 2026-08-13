@@ -56,6 +56,14 @@
 
     --radius: 12px;
 
+    --dashboard-forest: #173e33;
+    --dashboard-forest-soft: #28594a;
+    --dashboard-paper: #f7f5ed;
+    --dashboard-paper-muted: #efeee6;
+    --dashboard-sage: #7da393;
+    --dashboard-amber: #d99a46;
+    --dashboard-line: rgba(29, 43, 38, .13);
+
     /* ── 自定义品牌 token（向后兼容） ── */
     --bg: #faf8f5;
     --bg-raised: #ffffff;
@@ -123,8 +131,21 @@
   .glass { background: rgba(255,255,255,0.72); border: 1px solid rgba(0,0,0,0.06); backdrop-filter: blur(18px) saturate(125%); -webkit-backdrop-filter: blur(18px) saturate(125%); }
   .glass-strong { background: rgba(255,255,255,0.88); border: 1px solid rgba(0,0,0,0.10); backdrop-filter: blur(18px) saturate(125%); }
   .cursor-target { cursor: none; }
+  .dashboard-ambient { animation: dashboard-ambient-drift 9s ease-in-out infinite; pointer-events: none; }
+  .dashboard-progress { animation: dashboard-progress-in 800ms cubic-bezier(0, 0, .2, 1); transform-origin: left; }
+}
+
+@keyframes dashboard-ambient-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -8px, 0); }
+}
+
+@keyframes dashboard-progress-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .dashboard-ambient, .dashboard-progress { animation: none !important; }
 }
