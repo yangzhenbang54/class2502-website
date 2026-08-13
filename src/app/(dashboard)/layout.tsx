@@ -1,9 +1,9 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import { Settings } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
-import { GraduationCap, Settings } from "lucide-react";
-import { OptionWheel } from "@/components/layout/option-wheel";
+import { DesktopNav } from "@/components/layout/desktop-nav";
 import { DockNav } from "@/components/layout/dock-nav";
 import { UserMenu } from "@/components/layout/user-menu";
 import { DashboardContent } from "@/components/motion/dashboard-content";
@@ -12,42 +12,48 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const user = await getCurrentUser();
 
   return (
-    <div className="flex min-h-screen bg-background">
-      {/* Sidebar — 暖白轻量胶囊导航 */}
-      <aside className="hidden lg:flex lg:w-[248px] lg:flex-col border-r border-border bg-card/60">
-        <div className="flex h-14 items-center gap-2.5 border-b border-border px-5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10">
-            <GraduationCap className="h-4 w-4 text-primary" strokeWidth={1.5} />
+    <div className="flex min-h-screen bg-[var(--dashboard-paper)]">
+      <aside className="hidden lg:flex lg:w-[220px] lg:flex-col bg-[var(--dashboard-forest)] text-white">
+        <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--dashboard-amber)] text-[13px] font-bold text-[var(--dashboard-forest)]">
+            2502
           </div>
-          <span className="text-sm font-semibold text-foreground">金工2502</span>
+          <div>
+            <p className="text-sm font-semibold tracking-wide text-white">金工2502</p>
+            <p className="text-xs text-white/60">数字班级空间</p>
+          </div>
         </div>
 
-        <div className="flex-1 overflow-hidden py-2">
-          <OptionWheel />
+        <div className="flex-1 overflow-y-auto">
+          <DesktopNav />
         </div>
 
-        {(user?.role === "admin") && (
-          <div className="border-t border-border p-3">
-            <Link href="/admin" className="flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium text-muted-foreground transition-all hover:bg-muted hover:text-foreground">
+        {user?.role === "admin" && (
+          <div className="border-t border-white/10 p-3">
+            <Link
+              href="/admin"
+              className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+            >
               <Settings className="h-4 w-4" strokeWidth={1.5} />
-              后台管理
+              管理员入口
             </Link>
           </div>
         )}
 
-        <div className="border-t border-border p-3">
-          {user ? <UserMenu user={user} /> : (
+        <div className="border-t border-white/10 p-3 [&_button]:text-white [&_button]:hover:bg-white/10 [&_p]:text-white [&_p:last-child]:text-white/60">
+          {user ? (
+            <UserMenu user={user} />
+          ) : (
             <div className="flex items-center gap-3 p-2">
-              <div className="h-8 w-8 rounded-full bg-muted" />
-              <div className="text-sm text-muted-foreground">未登录</div>
+              <div className="h-8 w-8 rounded-full bg-white/10" />
+              <div className="text-sm text-white/65">未登录</div>
             </div>
           )}
         </div>
       </aside>
 
-      {/* Main content */}
-      <main className="flex-1 overflow-y-auto bg-background">
-        <div className="mx-auto max-w-[1400px] px-6 py-8 pb-24 lg:pb-8">
+      <main className="flex-1 overflow-y-auto bg-[var(--dashboard-paper)]">
+        <div className="mx-auto max-w-[1400px] px-4 py-6 pb-24 sm:px-6 lg:px-10 lg:py-9 lg:pb-9">
           <DashboardContent>{children}</DashboardContent>
         </div>
       </main>
