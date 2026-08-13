@@ -40,7 +40,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         )}
 
-        <div className="border-t border-white/10 p-3 [&_button]:text-white [&_button]:hover:bg-white/10 [&_p]:text-white [&_p:last-child]:text-white/60">
+        <div className="rounded-lg border-t border-white/10 p-3 focus-within:ring-2 focus-within:ring-[var(--dashboard-amber)] focus-within:ring-offset-2 focus-within:ring-offset-[var(--dashboard-forest)] [&_button]:text-white [&_button]:hover:bg-white/10 [&_p]:text-white [&_p:last-child]:text-white/60">
           {user ? (
             <UserMenu user={user} />
           ) : (

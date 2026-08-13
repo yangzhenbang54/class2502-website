@@ -53,7 +53,9 @@ export function DockNav() {
     >
       <div className="flex items-end gap-0.5 rounded-2xl border border-border bg-card/90 px-2 py-2 shadow-lg backdrop-blur-xl">
         {ITEMS.map((item, i) => {
-          const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
+          const isActive =
+            pathname === item.href ||
+            (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`));
           const scale = getScale(i);
           return (
             <motion.div

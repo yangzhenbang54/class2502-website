@@ -39,7 +39,9 @@ export function DesktopNav() {
     <nav className="px-3 py-4" aria-label="主导航">
       <ul className="space-y-1">
         {navigationItems.map((item) => {
-          const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
+          const isActive =
+            pathname === item.href ||
+            (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`));
           const Icon = item.icon;
 
           return (
