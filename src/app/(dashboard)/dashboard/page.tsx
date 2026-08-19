@@ -1,14 +1,17 @@
+import { DashboardMasthead } from "@/components/features/dashboard/dashboard-masthead";
+import { DashboardReveal } from "@/components/features/dashboard/dashboard-reveal";
+import { RecentNotices } from "@/components/features/dashboard/recent-notices";
+import { StatsCards } from "@/components/features/dashboard/stats-cards";
+import { UpcomingActivities } from "@/components/features/dashboard/upcoming-activities";
+import { TodayCourses } from "@/components/features/dashboard/today-courses";
 import {
   getDashboardStats,
   getRecentNotices,
   getUpcomingActivities,
   getTodayCourses,
 } from "@/lib/queries/dashboard";
-import { BentoGrid, BentoCard } from "@/components/layout/magic-bento";
-import { RecentNotices } from "@/components/features/dashboard/recent-notices";
-import { UpcomingActivities } from "@/components/features/dashboard/upcoming-activities";
-import { TodayCourses } from "@/components/features/dashboard/today-courses";
-import { Users, BookOpen, Bell, Calendar } from "lucide-react";
+
+export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const [stats, notices, activities, courses] = await Promise.all([
@@ -18,50 +21,66 @@ export default async function DashboardPage() {
     getTodayCourses(),
   ]);
 
-  const statItems = [
-    { v: stats.studentCount, l: "班级人数", i: Users },
-    { v: stats.courseCount, l: "课程数量", i: BookOpen },
-    { v: stats.noticeCount, l: "通知数量", i: Bell },
-    { v: stats.activityCount, l: "进行中活动", i: Calendar },
-  ];
-
   return (
-    <div className="space-y-6">
-      {/* Stats row */}
-      <BentoGrid>
-        {statItems.map((s) => (
-          <BentoCard key={s.l} glow>
-            <div className="flex items-center gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-                <s.i className="h-5 w-5 text-primary" strokeWidth={1.5} />
-              </div>
-              <div>
-                <p className="text-2xl font-semibold tabular-nums">{s.v}</p>
-                <p className="text-xs text-muted-foreground">{s.l}</p>
-              </div>
-            </div>
-          </BentoCard>
-        ))}
-      </BentoGrid>
+    <div className="relative isolate">
+      <div
+        aria-hidden="true"
+        className="dashboard-ambient pointer-events-none absolute -left-16 top-12 -z-10 h-28 w-28 rounded-full bg-[var(--dashboard-sage)]/10 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="dashboard-ambient pointer-events-none absolute -right-12 top-72 -z-10 h-24 w-24 rounded-full bg-[var(--dashboard-amber)]/10 blur-3xl"
+      />
 
-      {/* Wide notice card */}
-      <BentoCard glow highlight>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-semibold text-foreground">最近通知</h2>
-        </div>
-        <RecentNotices notices={notices} />
-      </BentoCard>
+      <DashboardReveal>
+        <DashboardMasthead />
+      </DashboardReveal>
 
-      {/* Two-column bottom */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <BentoCard glow>
-          <h2 className="mb-4 text-base font-semibold text-foreground">近期活动</h2>
-          <UpcomingActivities activities={activities} />
-        </BentoCard>
-        <BentoCard glow>
-          <h2 className="mb-4 text-base font-semibold text-foreground">课程概览</h2>
+      <DashboardReveal delay={0.08}>
+        <StatsCards stats={stats} />
+      </DashboardReveal>
+
+      <div className="mt-7 grid grid-cols-1 gap-x-12 gap-y-7 xl:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.75fr)]">
+        <section aria-labelledby="today-courses-heading">
+          <div className="flex items-baseline justify-between gap-4 border-b-2 border-[var(--dashboard-forest)] pb-3">
+            <h2
+              id="today-courses-heading"
+              className="text-lg font-semibold tracking-[-0.025em] text-[var(--dashboard-forest)]"
+            >
+              今日课表
+            </h2>
+            <p className="shrink-0 text-sm text-[var(--dashboard-forest-soft)]">
+              共 {courses.length} 门
+            </p>
+          </div>
           <TodayCourses courses={courses} />
-        </BentoCard>
+        </section>
+
+        <div className="space-y-7">
+          <section aria-labelledby="recent-notices-heading">
+            <div className="border-b-2 border-[var(--dashboard-forest)] pb-3">
+              <h2
+                id="recent-notices-heading"
+                className="text-lg font-semibold tracking-[-0.025em] text-[var(--dashboard-forest)]"
+              >
+                最新通知
+              </h2>
+            </div>
+            <RecentNotices notices={notices} />
+          </section>
+
+          <section aria-labelledby="upcoming-activities-heading">
+            <div className="border-b-2 border-[var(--dashboard-line)] pb-3">
+              <h2
+                id="upcoming-activities-heading"
+                className="text-lg font-semibold tracking-[-0.025em] text-[var(--dashboard-forest)]"
+              >
+                临近活动
+              </h2>
+            </div>
+            <UpcomingActivities activities={activities} />
+          </section>
+        </div>
       </div>
     </div>
   );
