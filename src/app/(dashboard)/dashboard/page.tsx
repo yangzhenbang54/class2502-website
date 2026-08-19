@@ -41,22 +41,24 @@ export default async function DashboardPage() {
       </DashboardReveal>
 
       <div className="mt-7 grid grid-cols-1 gap-x-12 gap-y-7 xl:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.75fr)]">
-        <section aria-labelledby="today-courses-heading">
-          <div className="flex items-baseline justify-between gap-4 border-b-2 border-[var(--dashboard-forest)] pb-3">
-            <h2
-              id="today-courses-heading"
-              className="text-lg font-semibold tracking-[-0.025em] text-[var(--dashboard-forest)]"
-            >
-              今日课表
-            </h2>
-            <p className="shrink-0 text-sm text-[var(--dashboard-forest-soft)]">
-              共 {courses.length} 门
-            </p>
-          </div>
-          <TodayCourses courses={courses} />
-        </section>
+        <DashboardReveal delay={0.16}>
+          <section aria-labelledby="today-courses-heading">
+            <div className="flex items-baseline justify-between gap-4 border-b-2 border-[var(--dashboard-forest)] pb-3">
+              <h2
+                id="today-courses-heading"
+                className="text-lg font-semibold tracking-[-0.025em] text-[var(--dashboard-forest)]"
+              >
+                今日课表
+              </h2>
+              <p className="shrink-0 text-sm text-[var(--dashboard-forest-soft)]">
+                共 {courses.length} 门
+              </p>
+            </div>
+            <TodayCourses courses={courses} />
+          </section>
+        </DashboardReveal>
 
-        <div className="space-y-7">
+        <DashboardReveal delay={0.24} className="space-y-7">
           <section aria-labelledby="recent-notices-heading">
             <div className="border-b-2 border-[var(--dashboard-forest)] pb-3">
               <h2
@@ -80,7 +82,7 @@ export default async function DashboardPage() {
             </div>
             <UpcomingActivities activities={activities} />
           </section>
-        </div>
+        </DashboardReveal>
       </div>
     </div>
   );
