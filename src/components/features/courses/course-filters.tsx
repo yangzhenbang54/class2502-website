@@ -21,7 +21,8 @@ export function CourseFilters() {
       } else {
         params.delete(key);
       }
-      router.push(`/courses?${params.toString()}`);
+      params.delete("page");
+      router.push(`/courses/list?${params.toString()}`);
     },
     [router, searchParams]
   );
