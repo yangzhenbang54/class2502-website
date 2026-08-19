@@ -15,7 +15,7 @@ export default function DashboardLoading() {
               <Skeleton className="h-px w-7 rounded-none bg-[var(--dashboard-amber)]" />
               <Skeleton className="h-3 w-28" />
             </div>
-            <Skeleton className="mt-3 h-8 w-[min(28rem,82vw)] sm:h-10 xl:h-[4.4rem]" />
+            <Skeleton className="mt-3 h-[clamp(2rem,5vw,4.5rem)] w-[min(28rem,82vw)]" />
           </div>
           <div className="hidden shrink-0 items-center gap-3 sm:flex" aria-hidden="true">
             <Skeleton className="h-4 w-4 rounded-full bg-[var(--dashboard-amber)]" />
