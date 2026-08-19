@@ -4,6 +4,7 @@
 import { createClient } from "@/lib/supabase/server";
 import type { CourseQueryInput } from "@/lib/validations/courses";
 import { getDirectoryMemberMap } from "@/lib/queries/member-directory";
+import { parseCourseSlots } from "@/lib/course-schedule";
 
 export interface CourseListItem {
   id: string;
@@ -43,7 +44,7 @@ function escapeLike(str: string): string {
 }
 
 /**
- * Fetch filtered course list. Supports name search + weekday filter via schedule JSONB.
+ * Fetch filtered course list. Supports name search + weekday filter.
  */
 export async function getCourses(params: CourseQueryInput): Promise<CourseListItem[]> {
   const supabase = await createClient();
@@ -61,12 +62,12 @@ export async function getCourses(params: CourseQueryInput): Promise<CourseListIt
     query = query.or(`name.ilike.%${safe}%,teacher.ilike.%${safe}%`);
   }
 
-  if (day) {
-    query = query.filter("schedule->>day_of_week", "eq", String(day));
-  }
-
   const { data } = await query;
-  return (data as CourseListItem[] | null) ?? [];
+  const courses = (data as CourseListItem[] | null) ?? [];
+
+  return day
+    ? courses.filter((course) => parseCourseSlots(course.schedule).some((slot) => slot.weekday === day))
+    : courses;
 }
 
 /**
