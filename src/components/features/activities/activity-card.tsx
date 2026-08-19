@@ -5,7 +5,7 @@ import type { ActivityListItem } from "@/lib/queries/activities";
 
 export function ActivityCard({ activity }: { activity: ActivityListItem }) {
   return (
-    <Link href={`/activities/${activity.id}`} className="block rounded-2xl border border-white/[0.06] bg-[#0C111A] p-5 shadow-sm transition-shadow hover:shadow-md">
+    <Link href={`/activities/${activity.id}`} className="block rounded-2xl border border-border bg-card p-5 shadow-sm transition-shadow hover:shadow-md">
       <div className="flex items-start justify-between gap-2">
         <h3 className="truncate text-sm font-medium">{activity.title}</h3>
         <ActivityStatusBadge status={activity.status} />

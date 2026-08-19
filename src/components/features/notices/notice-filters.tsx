@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import { Input } from "@/components/ui/input";
+import { FilterPills } from "@/components/ui/filter-pills";
 import { Search } from "lucide-react";
 
 const CATEGORIES = [
@@ -36,21 +37,13 @@ export function NoticeFilters() {
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap gap-1.5">
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat.value}
-            onClick={() => updateParams("category", cat.value)}
-            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-              currentCategory === cat.value
-                ? "bg-primary text-primary-foreground"
-                : "bg-white/[0.04] text-[#A8B1C0] hover:bg-white/[0.06]"
-            }`}
-          >
-            {cat.label}
-          </button>
-        ))}
-      </div>
+      <FilterPills
+        ariaLabel="按通知类别筛选"
+        id="notice-category-filter"
+        items={CATEGORIES}
+        onValueChange={(value) => updateParams("category", value)}
+        value={currentCategory}
+      />
       <div className="relative w-full sm:w-60">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.5} />
         <Input

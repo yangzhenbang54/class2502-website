@@ -52,7 +52,7 @@ export default async function CourseDetailPage({ params }: Props) {
               <h3 className="mb-2 text-sm font-medium">上课时间</h3>
               <div className="flex flex-wrap gap-2">
                 {slots.map((s, i) => (
-                  <div key={i} className="inline-flex items-center gap-2 rounded-xl bg-[#0F1620] px-4 py-2 text-sm">
+                  <div key={i} className="inline-flex items-center gap-2 rounded-xl bg-muted px-4 py-2 text-sm">
                     <span className="font-medium">{getSlotLabel(s)}</span>
                   </div>
                 ))}
@@ -72,7 +72,7 @@ export default async function CourseDetailPage({ params }: Props) {
               <h3 className="mb-2 text-sm font-medium">课件资料 ({course.files.length})</h3>
               <div className="space-y-2">
                 {course.files.map((f) => (
-                  <div key={f.id} className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#0F1620]/50 px-4 py-2.5 text-sm">
+                  <div key={f.id} className="flex items-center justify-between rounded-xl border border-border bg-muted/50 px-4 py-2.5 text-sm">
                     <div className="flex items-center gap-2">
                       <FileText className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
                       <span>{f.name}</span>
@@ -86,7 +86,7 @@ export default async function CourseDetailPage({ params }: Props) {
           )}
 
           {canEdit && (
-            <div className="flex gap-3 border-t border-white/[0.06] pt-6">
+            <div className="flex gap-3 border-t border-border pt-6">
               <Button variant="outline" asChild>
                 <Link href={`/courses/${course.id}/edit`}><Pencil className="mr-1.5 h-4 w-4" strokeWidth={1.5} />编辑</Link>
               </Button>

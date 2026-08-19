@@ -27,11 +27,11 @@ export default async function ProfilePage() {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex justify-between border-b border-white/[0.06] py-2 text-sm"><span className="text-muted-foreground">邮箱</span><span>{user.email || "—"}</span></div>
+        <div className="flex justify-between border-b border-border py-2 text-sm"><span className="text-muted-foreground">邮箱</span><span>{user.email || "—"}</span></div>
         {user.profile && (
           <>
-            <div className="flex justify-between border-b border-white/[0.06] py-2 text-sm"><span className="text-muted-foreground">昵称</span><span>{user.profile.nickname || "—"}</span></div>
-            <div className="flex justify-between border-b border-white/[0.06] py-2 text-sm"><span className="text-muted-foreground">家乡</span><span>{user.profile.hometown || "—"}</span></div>
+            <div className="flex justify-between border-b border-border py-2 text-sm"><span className="text-muted-foreground">昵称</span><span>{user.profile.nickname || "—"}</span></div>
+            <div className="flex justify-between border-b border-border py-2 text-sm"><span className="text-muted-foreground">家乡</span><span>{user.profile.hometown || "—"}</span></div>
             <div className="flex justify-between py-2 text-sm"><span className="text-muted-foreground">爱好</span><span>{(user.profile.hobbies ?? []).length > 0 ? (user.profile.hobbies ?? []).join("、") : "—"}</span></div>
           </>
         )}

@@ -3,14 +3,14 @@
 import { useRef, useState, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
-import { LayoutDashboard, Bell, BookOpen, FileText, Ellipsis } from "lucide-react";
+import { LayoutDashboard, Bell, BookOpen, CalendarDays, Ellipsis } from "lucide-react";
 import Link from "next/link";
 
 const ITEMS = [
   { href: "/dashboard", label: "首页", icon: LayoutDashboard },
   { href: "/notices", label: "通知", icon: Bell },
-  { href: "/courses", label: "课程", icon: BookOpen },
-  { href: "/resources", label: "资源", icon: FileText },
+  { href: "/courses", label: "课表", icon: CalendarDays },
+  { href: "/resources", label: "资源", icon: BookOpen },
   { href: "/members", label: "更多", icon: Ellipsis },
 ] as const;
 
@@ -49,10 +49,13 @@ export function DockNav() {
       onMouseLeave={handleMouseLeave}
       className="fixed bottom-3 left-1/2 z-50 -translate-x-1/2 lg:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 8px)" }}
+      aria-label="移动端导航"
     >
-      <div className="flex items-end gap-0.5 rounded-2xl border border-white/[0.10] bg-[#0F1620]/90 px-2 py-2 shadow-2xl backdrop-blur-xl">
+      <div className="flex items-end gap-0.5 rounded-2xl border border-border bg-card/90 px-2 py-2 shadow-lg backdrop-blur-xl">
         {ITEMS.map((item, i) => {
-          const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
+          const isActive =
+            pathname === item.href ||
+            (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`));
           const scale = getScale(i);
           return (
             <motion.div
@@ -64,8 +67,9 @@ export function DockNav() {
             >
               <Link
                 href={item.href}
-                className={`flex flex-col items-center gap-0.5 px-1.5 py-1 text-[10px] transition-colors ${
-                  isActive ? "text-accent" : "text-[#6F7A8C]"
+                aria-current={isActive ? "page" : undefined}
+                className={`flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 px-1.5 py-1 text-[10px] transition-colors ${
+                  isActive ? "text-primary" : "text-muted-foreground"
                 }`}
                 aria-label={item.label}
               >

@@ -89,7 +89,7 @@ export function OptionWheel() {
   return (
     <nav
       ref={containerRef}
-      className="relative h-full select-none overflow-hidden backdrop-blur-sm"
+      className="relative h-full select-none overflow-hidden"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -114,21 +114,21 @@ export function OptionWheel() {
               onClick={() => { if (!isDragging) router.push(item.href); }}
               className={`flex w-full items-center gap-4 px-6 text-left transition-all duration-500 ${
                 isActive
-                  ? "font-medium text-[#F3F5F8]"
-                  : "text-[#6F7A8C]"
+                  ? "font-medium text-foreground"
+                  : "text-muted-foreground"
               }`}
               style={{
                 height: ITEM_HEIGHT,
                 opacity: style.opacity,
                 transform: `scale(${style.scale})`,
                 ...(isActive ? {
-                  background: "linear-gradient(90deg, rgba(212,137,74,0.15) 0%, rgba(212,137,74,0.06) 40%, transparent 100%)",
+                  background: "linear-gradient(90deg, rgba(71,186,154,0.12) 0%, rgba(71,186,154,0.04) 40%, transparent 100%)",
                 } : {}),
               }}
             >
               <item.icon
                 className={`h-5 w-5 shrink-0 transition-all duration-500 ${
-                  isActive ? "text-accent" : "text-[#6F7A8C]"
+                  isActive ? "text-primary" : "text-muted-foreground"
                 }`}
                 strokeWidth={isActive ? 2 : 1.5}
               />

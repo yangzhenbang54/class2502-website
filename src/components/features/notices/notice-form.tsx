@@ -46,7 +46,7 @@ export function NoticeForm({ notice }: NoticeFormProps) {
               name="content"
               defaultValue={notice?.content ?? ""}
               rows={8}
-              className="flex min-h-[120px] w-full rounded-[10px] border border-input bg-card px-4 py-3 text-sm shadow-sm transition-colors placeholder:text-muted-foreground hover:border-white/[0.12] focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-[120px] w-full rounded-[10px] border border-input bg-card px-4 py-3 text-sm shadow-sm transition-colors placeholder:text-muted-foreground hover:border-border focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
               placeholder="输入通知正文（支持 Markdown）"
               disabled={isPending}
               required
@@ -65,7 +65,7 @@ export function NoticeForm({ notice }: NoticeFormProps) {
                 id="category"
                 name="category"
                 defaultValue={notice?.category ?? "general"}
-                className="h-10 rounded-[10px] border border-input bg-card px-3 text-sm shadow-sm hover:border-white/[0.12] focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                className="h-10 rounded-[10px] border border-input bg-card px-3 text-sm shadow-sm hover:border-border focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
                 disabled={isPending}
               >
                 <option value="general">通知</option>
@@ -77,11 +77,11 @@ export function NoticeForm({ notice }: NoticeFormProps) {
             </div>
             <div className="flex flex-col gap-3 pt-6">
               <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="isPinned" value="true" defaultChecked={notice?.is_pinned} className="h-4 w-4 rounded border-white/[0.12]" disabled={isPending} />
+                <input type="checkbox" name="isPinned" value="true" defaultChecked={notice?.is_pinned} className="h-4 w-4 rounded border-border" disabled={isPending} />
                 置顶
               </label>
               <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="isPublished" value="true" defaultChecked={notice?.is_published ?? true} className="h-4 w-4 rounded border-white/[0.12]" disabled={isPending} />
+                <input type="checkbox" name="isPublished" value="true" defaultChecked={notice?.is_published ?? true} className="h-4 w-4 rounded border-border" disabled={isPending} />
                 立即发布
               </label>
             </div>

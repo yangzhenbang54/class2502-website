@@ -66,10 +66,10 @@ export default async function TimetablePage({ searchParams }: Props) {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-white/[0.08]/60 bg-[#0C111A] shadow-sm">
+      <div className="overflow-x-auto rounded-2xl border border-border/60 bg-card shadow-sm">
         {courses && courses.length === 0 ? (
           <div className="flex flex-col items-center py-20 text-center">
-            <p className="text-lg font-medium text-[#A8B1C0]">本学期暂未添加课程</p>
+            <p className="text-lg font-medium text-muted-foreground">本学期暂未添加课程</p>
             {canCreate && <Button className="mt-4" asChild><Link href="/courses/new">新建课程</Link></Button>}
           </div>
         ) : (
@@ -83,10 +83,10 @@ export default async function TimetablePage({ searchParams }: Props) {
             {/* ===== Header Row ===== */}
             {/* Corner cell: "节次/时间" */}
             <div
-              className="sticky top-0 z-20 flex flex-col items-center justify-center border-b border-r border-white/[0.08] bg-white/[0.04] px-1 py-1.5"
+              className="sticky top-0 z-20 flex flex-col items-center justify-center border-b border-r border-border bg-muted px-1 py-1.5"
               style={{ gridColumn: `${PERIOD_LABEL_COL}`, gridRow: `${HEADER_ROW}` }}
             >
-              <span className="text-[10px] font-medium text-[#A8B1C0]">节次</span>
+              <span className="text-[10px] font-medium text-muted-foreground">节次</span>
             </div>
 
             {/* Day headers: Mon-Sun */}
@@ -95,11 +95,11 @@ export default async function TimetablePage({ searchParams }: Props) {
               return (
                 <div
                   key={label}
-                  className={`sticky top-0 z-20 flex flex-col items-center justify-center border-b border-r border-white/[0.08] py-1.5 ${isToday ? "bg-blue-950/40" : "bg-white/[0.04]"}`}
+                  className={`sticky top-0 z-20 flex flex-col items-center justify-center border-b border-r border-border py-1.5 ${isToday ? "bg-blue-950/40" : "bg-muted"}`}
                   style={{ gridColumn: `${FIRST_DAY_COL + i}`, gridRow: `${HEADER_ROW}` }}
                 >
-                  <span className={`text-xs font-semibold ${isToday ? "text-primary" : "text-[#A8B1C0]"}`}>{label}</span>
-                  <span className={`text-[10px] ${isToday ? "text-primary" : "text-[#6F7A8C]"}`}>{dayDates[i]}</span>
+                  <span className={`text-xs font-semibold ${isToday ? "text-primary" : "text-muted-foreground"}`}>{label}</span>
+                  <span className={`text-[10px] ${isToday ? "text-primary" : "text-muted-foreground"}`}>{dayDates[i]}</span>
                 </div>
               );
             })}
@@ -115,11 +115,11 @@ export default async function TimetablePage({ searchParams }: Props) {
               return (
                 <div
                   key={`label-${period}`}
-                  className={`flex flex-col items-center justify-center border-b border-r text-center ${isLunch || isDinner ? "border-white/[0.12]" : "border-white/[0.06]"} bg-[#0F1620]/70`}
+                  className={`flex flex-col items-center justify-center border-b border-r text-center ${isLunch || isDinner ? "border-border" : "border-border"} bg-muted/70`}
                   style={{ gridColumn: `${PERIOD_LABEL_COL}`, gridRow: `${row}` }}
                 >
-                  <span className="text-[11px] font-medium text-[#A8B1C0]">{period}</span>
-                  <span className="text-[9px] leading-tight text-[#6F7A8C]">{time}</span>
+                  <span className="text-[11px] font-medium text-muted-foreground">{period}</span>
+                  <span className="text-[9px] leading-tight text-muted-foreground">{time}</span>
                 </div>
               );
             })}
@@ -142,7 +142,7 @@ export default async function TimetablePage({ searchParams }: Props) {
                     <Link
                       key={`${weekday}-${period}`}
                       href={`/courses/${block.id}`}
-                      className="group relative z-10 border-b border-r border-white/[0.06] p-0.5 transition-colors hover:z-20"
+                      className="group relative z-10 border-b border-r border-border p-0.5 transition-colors hover:z-20"
                       style={{
                         gridColumn: `${col}`,
                         gridRow: `${row} / span ${span}`,
@@ -156,8 +156,8 @@ export default async function TimetablePage({ searchParams }: Props) {
                         }}
                       >
                         <span className="truncate font-semibold text-zinc-800">{block.name}</span>
-                        {block.teacher && <span className="mt-0.5 truncate text-[10px] text-[#A8B1C0]">{block.teacher}</span>}
-                        {block.classroom && <span className="truncate text-[10px] text-[#6F7A8C]">{block.classroom}</span>}
+                        {block.teacher && <span className="mt-0.5 truncate text-[10px] text-muted-foreground">{block.teacher}</span>}
+                        {block.classroom && <span className="truncate text-[10px] text-muted-foreground">{block.classroom}</span>}
                       </div>
                     </Link>
                   );

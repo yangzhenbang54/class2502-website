@@ -60,37 +60,37 @@ export function CourseForm({ course }: CourseFormProps) {
           <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">课程描述</label><textarea name="description" defaultValue={course?.description ?? ""} rows={2} className="min-h-[60px] w-full rounded-[10px] border border-input bg-card px-4 py-3 text-sm" disabled={pending} /></div>
 
           {/* Multi-slot time picker */}
-          <fieldset className="rounded-2xl border border-white/[0.08] p-4">
+          <fieldset className="rounded-2xl border border-border p-4">
             <div className="mb-3 flex items-center justify-between">
               <legend className="text-sm font-medium">上课时间</legend>
               <Button type="button" variant="outline" size="sm" onClick={addSlot} disabled={pending}><Plus className="mr-1 h-3.5 w-3.5" />增加上课时间</Button>
             </div>
             <div className="space-y-2">
               {slots.map((s, i) => (
-                <div key={i} className="flex items-center gap-2 rounded-xl bg-[#0F1620] p-2">
+                <div key={i} className="flex items-center gap-2 rounded-xl bg-muted p-2">
                   <input type="hidden" name={`slot_${i}_weekday`} value={s.weekday} />
                   <input type="hidden" name={`slot_${i}_startPeriod`} value={s.startPeriod} />
                   <input type="hidden" name={`slot_${i}_endPeriod`} value={s.endPeriod} />
-                  <select value={s.weekday} onChange={(e) => updateSlot(i, { weekday: Number(e.target.value) })} className="h-9 rounded-lg border border-white/[0.08] bg-[#0C111A] px-2 text-xs" disabled={pending}>
+                  <select value={s.weekday} onChange={(e) => updateSlot(i, { weekday: Number(e.target.value) })} className="h-9 rounded-lg border border-border bg-card px-2 text-xs" disabled={pending}>
                     {DAYS.map((d) => <option key={d} value={d}>{DAY_LABELS[d-1]}</option>)}
                   </select>
-                  <span className="text-xs text-[#6F7A8C]">第</span>
-                  <select value={s.startPeriod} onChange={(e) => updateSlot(i, { startPeriod: Number(e.target.value) })} className="h-9 rounded-lg border border-white/[0.08] bg-[#0C111A] px-2 text-xs" disabled={pending}>
+                  <span className="text-xs text-muted-foreground">第</span>
+                  <select value={s.startPeriod} onChange={(e) => updateSlot(i, { startPeriod: Number(e.target.value) })} className="h-9 rounded-lg border border-border bg-card px-2 text-xs" disabled={pending}>
                     {PERIODS.map((p) => <option key={p} value={p}>{p}</option>)}
                   </select>
-                  <span className="text-xs text-[#6F7A8C]">至</span>
-                  <select value={s.endPeriod} onChange={(e) => updateSlot(i, { endPeriod: Number(e.target.value) })} className="h-9 rounded-lg border border-white/[0.08] bg-[#0C111A] px-2 text-xs" disabled={pending}>
+                  <span className="text-xs text-muted-foreground">至</span>
+                  <select value={s.endPeriod} onChange={(e) => updateSlot(i, { endPeriod: Number(e.target.value) })} className="h-9 rounded-lg border border-border bg-card px-2 text-xs" disabled={pending}>
                     {PERIODS.filter((p) => p >= s.startPeriod).map((p) => <option key={p} value={p}>{p}</option>)}
                   </select>
-                  <span className="text-xs text-[#6F7A8C]">节</span>
-                  <Button type="button" variant="ghost" size="icon" className="ml-auto h-8 w-8 text-[#6F7A8C] hover:text-destructive" onClick={() => removeSlot(i)} disabled={pending || slots.length <= 1}><Trash2 className="h-3.5 w-3.5" /></Button>
+                  <span className="text-xs text-muted-foreground">节</span>
+                  <Button type="button" variant="ghost" size="icon" className="ml-auto h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => removeSlot(i)} disabled={pending || slots.length <= 1}><Trash2 className="h-3.5 w-3.5" /></Button>
                 </div>
               ))}
             </div>
           </fieldset>
 
           <div className="flex flex-col gap-1.5"><label className="text-sm font-medium">课程颜色</label>
-            <div className="flex flex-wrap gap-2">{COLORS.map((c) => <label key={c} className="flex items-center gap-1.5"><input type="radio" name="color" value={c} defaultChecked={(course?.color ?? "#3B82F6") === c} className="h-4 w-4" disabled={pending} /><span className="h-5 w-5 rounded-full border border-white/[0.12]" style={{ backgroundColor: c }} /></label>)}</div>
+            <div className="flex flex-wrap gap-2">{COLORS.map((c) => <label key={c} className="flex items-center gap-1.5"><input type="radio" name="color" value={c} defaultChecked={(course?.color ?? "#3B82F6") === c} className="h-4 w-4" disabled={pending} /><span className="h-5 w-5 rounded-full border border-border" style={{ backgroundColor: c }} /></label>)}</div>
           </div>
 
           {state?.success === false && <p className="text-sm text-destructive">{state.error.message}</p>}

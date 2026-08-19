@@ -16,8 +16,28 @@ export default async function AlbumsPage({ searchParams }: Props) {
   const canCreate = user?.role === "class_committee" || user?.role === "admin";
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between"><div><h1 className="text-2xl font-semibold">班级相册</h1><p className="mt-1 text-sm text-muted-foreground">共 {total} 个相册</p></div>{canCreate && <Button asChild><Link href="/albums/new"><Plus className="mr-1.5 h-4 w-4" strokeWidth={1.5} />新建相册</Link></Button>}</div>
+    <div className="space-y-7">
+      <header className="flex flex-col gap-5 border-b border-[var(--dashboard-line)] pb-6 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+        <div className="min-w-0">
+          <p className="flex items-center gap-3 text-xs font-semibold tracking-[0.18em] text-[var(--dashboard-forest-soft)]">
+            <span className="h-px w-7 bg-[var(--dashboard-amber)]" aria-hidden="true" />
+            CLASS 2502 · ARCHIVE
+          </p>
+          <h1 className="mt-3 text-balance text-[clamp(2rem,5vw,3.25rem)] font-semibold leading-[0.98] tracking-[-0.05em] text-[var(--dashboard-forest)]">
+            班级相册
+          </h1>
+          <p className="mt-2 text-sm text-[var(--dashboard-forest-soft)]">共 {total} 个相册</p>
+        </div>
+
+        {canCreate && (
+          <Button asChild className="w-full shrink-0 sm:w-auto">
+            <Link href="/albums/new">
+              <Plus className="mr-1.5 h-4 w-4" strokeWidth={1.5} />
+              新建相册
+            </Link>
+          </Button>
+        )}
+      </header>
       <AlbumList albums={items} />
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { motionDuration, motionEase } from "@/lib/motion";
 
 interface AnimatedListProps {
   children: ReactNode[];
@@ -24,12 +25,12 @@ export function AnimatedList({ children, className, delay = 0.04 }: AnimatedList
       {children.map((child, i) => (
         <motion.div
           key={i}
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
-            duration: 0.25,
+            duration: motionDuration.route,
             delay: i * delay,
-            ease: [0.16, 1, 0.3, 1],
+            ease: motionEase.easeOut,
           }}
         >
           {child}

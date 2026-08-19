@@ -19,22 +19,21 @@ export function AlbumList({ albums }: AlbumListProps) {
 
   return (
     <div
-      className="columns-2 gap-4 md:columns-3 lg:columns-4"
-      style={reduce ? undefined : { columnFill: "balance" }}
+      className="columns-1 gap-4 sm:columns-2 lg:columns-3 xl:columns-4"
     >
       {albums.map((a, i) => (
         <div
           key={a.id}
           className="mb-4 break-inside-avoid"
           style={reduce ? undefined : {
-            animation: `fadeIn 0.35s ${i * 0.025}s both`,
+            animation: `album-card-enter 0.4s cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(i * 0.04, 0.28)}s both`,
           }}
         >
           <AlbumCard album={a} />
         </div>
       ))}
       <style>{`
-        @keyframes fadeIn {
+        @keyframes album-card-enter {
           from { opacity: 0; transform: translateY(8px); }
           to { opacity: 1; transform: translateY(0); }
         }

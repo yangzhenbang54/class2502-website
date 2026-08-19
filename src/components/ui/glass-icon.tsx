@@ -1,14 +1,14 @@
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type GlassIconVariant = "copper" | "blue" | "green" | "red" | "muted";
+type GlassIconVariant = "copper" | "primary" | "green" | "red" | "muted";
 
 const variantStyles: Record<GlassIconVariant, string> = {
-  copper: "bg-accent/15 text-accent ring-accent/20",
-  blue: "bg-blue-500/15 text-blue-400 ring-blue-500/20",
-  green: "bg-emerald-500/15 text-emerald-400 ring-emerald-500/20",
-  red: "bg-red-500/15 text-red-400 ring-red-500/20",
-  muted: "bg-white/[0.04] text-[#6F7A8C] ring-white/[0.06]",
+  copper: "bg-amber-50 text-amber-600 ring-amber-200",
+  primary: "bg-primary/10 text-primary ring-primary/20",
+  green: "bg-emerald-50 text-emerald-600 ring-emerald-200",
+  red: "bg-red-50 text-red-500 ring-red-200",
+  muted: "bg-muted text-muted-foreground ring-border",
 };
 
 interface GlassIconProps {

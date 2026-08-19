@@ -11,7 +11,7 @@ export function NoticeCard({ notice }: NoticeCardProps) {
   return (
     <Link
       href={`/notices/${notice.id}`}
-      className="block rounded-2xl border border-white/[0.06] bg-[#0C111A] p-5 shadow-sm transition-shadow hover:shadow-md"
+      className="block rounded-2xl border border-border bg-card p-5 shadow-sm transition-shadow hover:shadow-md"
     >
       <div className="flex items-start gap-3">
         {notice.is_pinned && (

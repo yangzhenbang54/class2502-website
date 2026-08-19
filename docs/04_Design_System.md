@@ -1161,3 +1161,28 @@ app/
 ---
 
 > **下一步：** 进入 `05_Coding_Standard.md` — 开发规范
+
+---
+
+## 16. Campus Daily Dashboard
+
+### 16.1 专用色彩 Token
+
+Campus Daily Dashboard 的侧栏与日刊内容区可使用下列局部 token；它们服务于深墨绿导航、纸张底色和低对比信息分隔，不替代 Section 3 的全站语义色。
+
+| Token | 值 | 用途 |
+|------|------|------|
+| `--dashboard-forest` | `#173e33` | 深墨绿侧栏、主标题与高权重文字 |
+| `--dashboard-forest-soft` | `#28594a` | 次级文字 |
+| `--dashboard-paper` | `#f7f5ed` | 日刊主画布 |
+| `--dashboard-paper-muted` | `#efeee6` | 列表 hover 与弱层级底色 |
+| `--dashboard-sage` | `#7da393` | 统计图标与课程兜底色 |
+| `--dashboard-amber` | `#d99a46` | 侧栏当前项、日刊标记与重点提示 |
+| `--dashboard-line` | `rgba(29, 43, 38, .13)` | 分隔线与轮廓 |
+
+### 16.2 结构与动效边界
+
+- 首页依次呈现日刊 Masthead、统计 strip、真实的今日课程、最新通知和临近活动；不为版式添加解释性文案。
+- Dashboard 使用真实 OGL `ParticlesBackground` 作为主画布内的背景层：仅用 sage `#7da393`、amber `#d99a46`、forest `#1d2b26`，桌面最多 32 个粒子、移动端自动降至 24 个；速度 `0.025`、小粒径、透明粒子、无旋转且不响应悬停。它位于内容下方，不承载信息、不遮挡也不捕获交互。
+- 内容错峰入场仅限 Dashboard 首页：按区块递增延迟，单段为 `0.36s`，不用于其他页面或列表刷新。
+- 所有上述动效必须遵从 `prefers-reduced-motion`：背景停止、入场无位移且无延迟；加载态保持与最终页面相同的结构层级。

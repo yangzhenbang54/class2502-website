@@ -2,74 +2,150 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ══════════════════════════════════════════════════════════════
+   校园坐标系 — 暖白 Light Theme（默认）
+   ExamCrafts Cupcake 映射:
+     base-100  → background (暖白画布)
+     primary   → primary (松绿)
+     secondary → secondary (极浅粉玫)
+     accent    → accent (浅琥珀)
+     neutral   → foreground (深灰绿文字)
+   Dark theme 通过 .dark class 触发（可选）
+   ══════════════════════════════════════════════════════════════ */
+
 @layer base {
   :root {
-    --bg: #070A10;
-    --bg-raised: #0C111A;
-    --bg-elevated: #111824;
-    --glass: rgba(17, 24, 36, 0.62);
-    --glass-strong: rgba(20, 27, 40, 0.82);
-    --glass-hover: rgba(28, 37, 53, 0.78);
-    --glass-border: rgba(255, 255, 255, 0.09);
-    --glass-border-strong: rgba(255, 255, 255, 0.15);
-    --text: #F3F5F8;
-    --text-secondary: #A8B1C0;
-    --text-muted: #6F7A8C;
-    --accent: #D5894A;
-    --accent-hover: #E39A5C;
-    --accent-soft: rgba(213, 137, 74, 0.14);
-    --accent-border: rgba(213, 137, 74, 0.34);
-    --blue: #6688FF;
-    --blue-soft: rgba(102, 136, 255, 0.14);
-    --success: #47BA9A;
-    --warning: #E1A94A;
-    --danger: #EC6A73;
+    /* ── 暖白画布 ── */
+    --background: 45 20% 97%;
+    --foreground: 220 8% 24%;
+    --card: 45 10% 100%;
+    --card-foreground: 220 8% 24%;
+    --popover: 45 10% 100%;
+    --popover-foreground: 220 8% 24%;
 
-    --background: 220 25% 3%;
-    --foreground: 220 10% 96%;
-    --card: 220 20% 6%;
-    --card-foreground: 220 10% 96%;
-    --popover: 220 20% 8%;
-    --popover-foreground: 220 10% 96%;
-    --primary: 28 65% 56%;
-    --primary-foreground: 220 25% 5%;
-    --secondary: 220 15% 12%;
-    --secondary-foreground: 220 10% 90%;
-    --muted: 220 15% 12%;
-    --muted-foreground: 220 10% 60%;
-    --accent: 28 65% 56%;
-    --accent-foreground: 220 25% 5%;
-    --destructive: 356 70% 55%;
+    /* ── 松绿 primary ── */
+    --primary: 175 35% 48%;
+    --primary-foreground: 0 0% 100%;
+
+    /* ── 极浅粉玫 secondary ── */
+    --secondary: 345 40% 94%;
+    --secondary-foreground: 220 8% 24%;
+
+    /* ── 暖灰 muted ── */
+    --muted: 45 12% 94%;
+    --muted-foreground: 220 5% 45%;
+
+    /* ── 浅琥珀 accent ── */
+    --accent: 38 60% 82%;
+    --accent-foreground: 220 8% 24%;
+
+    /* ── 语义色 ── */
+    --destructive: 0 65% 55%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 15% 14%;
-    --input: 220 15% 14%;
-    --ring: 28 65% 56%;
-    --success: 164 55% 50%;
+    --success: 164 45% 45%;
     --success-foreground: 0 0% 100%;
     --warning: 38 75% 55%;
     --warning-foreground: 0 0% 100%;
-    --info: 225 60% 65%;
+    --info: 200 60% 55%;
     --info-foreground: 0 0% 100%;
+
+    /* ── 低对比边框 ── */
+    --border: 45 10% 88%;
+    --input: 45 10% 88%;
+    --ring: 175 35% 48%;
+
     --radius: 12px;
+
+    --dashboard-forest: #173e33;
+    --dashboard-forest-soft: #28594a;
+    --dashboard-paper: #f7f5ed;
+    --dashboard-paper-muted: #efeee6;
+    --dashboard-sage: #7da393;
+    --dashboard-amber: #d99a46;
+    --dashboard-line: rgba(29, 43, 38, .13);
+
+    /* ── 自定义品牌 token（向后兼容） ── */
+    --bg: #faf8f5;
+    --bg-raised: #ffffff;
+    --bg-elevated: #f7f4f1;
+    --glass: rgba(255, 255, 255, 0.72);
+    --glass-strong: rgba(255, 255, 255, 0.88);
+    --glass-hover: rgba(250, 248, 245, 0.82);
+    --glass-border: rgba(0, 0, 0, 0.06);
+    --glass-border-strong: rgba(0, 0, 0, 0.10);
+    --text: #3d3a35;
+    --text-secondary: #6b6760;
+    --text-muted: #95918a;
+    --accent-brand: #c8813a;
+    --accent-brand-hover: #d9954e;
+    --accent-soft: rgba(200, 129, 58, 0.08);
+    --accent-border: rgba(200, 129, 58, 0.28);
+    --blue: #5b8cbd;
+    --blue-soft: rgba(91, 140, 189, 0.08);
+    --success-brand: #47a88a;
+    --warning-brand: #d4953e;
+    --danger: #d4606a;
+  }
+
+  /* ── 可选暗色主题 ── */
+  .dark {
+    --background: 220 15% 6%;
+    --foreground: 220 10% 94%;
+    --card: 220 15% 9%;
+    --card-foreground: 220 10% 94%;
+    --popover: 220 15% 10%;
+    --popover-foreground: 220 10% 94%;
+    --primary: 175 30% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 12% 16%;
+    --secondary-foreground: 220 10% 90%;
+    --muted: 220 12% 14%;
+    --muted-foreground: 220 8% 58%;
+    --accent: 38 55% 48%;
+    --accent-foreground: 220 10% 94%;
+    --destructive: 0 60% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 164 40% 42%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 70% 52%;
+    --warning-foreground: 0 0% 100%;
+    --info: 200 55% 50%;
+    --info-foreground: 0 0% 100%;
+    --border: 220 12% 18%;
+    --input: 220 12% 18%;
+    --ring: 175 30% 42%;
   }
 }
 
 @layer base {
   * { @apply border-border; }
   body {
-    @apply bg-[#070A10] text-[#F3F5F8] antialiased;
+    @apply bg-background text-foreground antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
-  :focus-visible { @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-[#070A10]; }
+  :focus-visible { @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background; }
 }
 
 @layer utilities {
   .text-balance { text-wrap: balance; }
-  .glass { background: rgba(17,24,36,0.62); border: 1px solid rgba(255,255,255,0.09); backdrop-filter: blur(18px) saturate(125%); -webkit-backdrop-filter: blur(18px) saturate(125%); }
-  .glass-strong { background: rgba(20,27,40,0.82); border: 1px solid rgba(255,255,255,0.15); backdrop-filter: blur(18px) saturate(125%); }
+  .glass { background: rgba(255,255,255,0.72); border: 1px solid rgba(0,0,0,0.06); backdrop-filter: blur(18px) saturate(125%); -webkit-backdrop-filter: blur(18px) saturate(125%); }
+  .glass-strong { background: rgba(255,255,255,0.88); border: 1px solid rgba(0,0,0,0.10); backdrop-filter: blur(18px) saturate(125%); }
   .cursor-target { cursor: none; }
+  .dashboard-ambient { animation: dashboard-ambient-drift 9s ease-in-out infinite; pointer-events: none; }
+  .dashboard-progress { animation: dashboard-progress-in 800ms cubic-bezier(0, 0, .2, 1); transform-origin: left; }
+}
+
+@keyframes dashboard-ambient-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -8px, 0); }
+}
+
+@keyframes dashboard-progress-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .dashboard-ambient, .dashboard-progress { animation: none !important; }
 }
