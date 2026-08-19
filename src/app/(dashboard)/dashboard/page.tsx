@@ -22,16 +22,7 @@ export default async function DashboardPage() {
   ]);
 
   return (
-    <div className="relative isolate">
-      <div
-        aria-hidden="true"
-        className="dashboard-ambient pointer-events-none absolute -left-16 top-12 -z-10 h-28 w-28 rounded-full bg-[var(--dashboard-sage)]/10 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="dashboard-ambient pointer-events-none absolute -right-12 top-72 -z-10 h-24 w-24 rounded-full bg-[var(--dashboard-amber)]/10 blur-3xl"
-      />
-
+    <div>
       <DashboardReveal>
         <DashboardMasthead />
       </DashboardReveal>

@@ -7,6 +7,7 @@ import { DesktopNav } from "@/components/layout/desktop-nav";
 import { DockNav } from "@/components/layout/dock-nav";
 import { UserMenu } from "@/components/layout/user-menu";
 import { DashboardContent } from "@/components/motion/dashboard-content";
+import { ParticlesWrapper } from "@/components/layout/particles-wrapper";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
@@ -52,8 +53,18 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </div>
       </aside>
 
-      <main className="flex-1 overflow-y-auto bg-[var(--dashboard-paper)]">
-        <div className="mx-auto max-w-[1400px] px-4 py-6 pb-24 sm:px-6 lg:px-10 lg:py-9 lg:pb-9">
+      <main className="relative flex-1 overflow-y-auto bg-[var(--dashboard-paper)]">
+        <ParticlesWrapper
+          className="pointer-events-none absolute inset-0 z-0"
+          particleColors={["#7da393", "#d99a46", "#1d2b26"]}
+          particleCount={32}
+          speed={0.025}
+          alphaParticles
+          particleBaseSize={24}
+          moveParticlesOnHover={false}
+          disableRotation
+        />
+        <div className="relative z-10 mx-auto max-w-[1400px] px-4 py-6 pb-24 sm:px-6 lg:px-10 lg:py-9 lg:pb-9">
           <DashboardContent>{children}</DashboardContent>
         </div>
       </main>

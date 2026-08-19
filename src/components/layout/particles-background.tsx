@@ -60,7 +60,7 @@ const fragment = /* glsl */ `
   }
 `;
 
-interface ParticlesProps {
+export interface ParticlesProps {
   particleColors?: string[];
   particleCount?: number;
   particleSpread?: number;
