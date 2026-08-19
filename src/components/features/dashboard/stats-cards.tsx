@@ -1,6 +1,6 @@
 import { Users, BookOpen, Bell, Calendar } from "lucide-react";
+import { AnimatedNumber } from "@/components/motion/animated-number";
 import type { DashboardStats } from "@/lib/queries/dashboard";
-import { AnimatedCard } from "@/components/ui/animated-card";
 
 interface StatsCardsProps { stats: DashboardStats; }
 
@@ -13,18 +13,29 @@ const STAT_ITEMS = [
 
 export function StatsCards({ stats }: StatsCardsProps) {
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <section
+      aria-label="班级数据"
+      className="grid grid-cols-2 border-y border-[var(--dashboard-line)] lg:grid-cols-4"
+    >
       {STAT_ITEMS.map(({ key, label, icon: Icon }) => (
-        <AnimatedCard key={key} className="flex items-center gap-4 p-5" glowColor="rgba(59,130,246,0.06)">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted">
-            <Icon className="h-5 w-5 text-muted-foreground" strokeWidth={1.5} />
+        <div
+          key={key}
+          className="flex min-w-0 items-center gap-3 border-r border-[var(--dashboard-line)] px-4 py-5 transition-colors hover:bg-[rgba(125,163,147,0.07)] even:border-r-0 lg:even:border-r lg:last:border-r-0"
+        >
+          <Icon
+            aria-hidden="true"
+            className="h-5 w-5 shrink-0 text-[var(--dashboard-sage)]"
+            strokeWidth={1.5}
+          />
+          <div className="min-w-0">
+            <AnimatedNumber
+              value={stats[key]}
+              className="block text-2xl font-semibold tabular-nums text-foreground"
+            />
+            <p className="mt-0.5 text-xs font-medium text-muted-foreground">{label}</p>
           </div>
-          <div>
-            <p className="text-2xl font-semibold tabular-nums text-foreground">{stats[key]}</p>
-            <p className="text-xs font-medium text-muted-foreground">{label}</p>
-          </div>
-        </AnimatedCard>
+        </div>
       ))}
-    </div>
+    </section>
   );
 }
