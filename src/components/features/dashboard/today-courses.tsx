@@ -24,7 +24,6 @@ export function TodayCourses({ courses }: TodayCoursesProps) {
           .filter((slot) => slot.weekday === today)
           .sort((a, b) => a.startPeriod - b.startPeriod)[0];
         const periodLabel = firstSlot ? getPeriodLabel(firstSlot.startPeriod, firstSlot.endPeriod) : null;
-        const [startTime] = periodLabel?.split("-") ?? [];
         const courseDetails = [course.classroom, course.teacher].filter(Boolean).join(" · ");
 
         return (
@@ -35,7 +34,7 @@ export function TodayCourses({ courses }: TodayCoursesProps) {
           >
             <div className="pt-0.5 text-right">
               <time className="block font-mono text-sm font-semibold tabular-nums text-[var(--dashboard-forest)]">
-                {startTime ?? "时间待完善"}
+                {periodLabel ?? "时间待完善"}
               </time>
               <p className="mt-1 text-xs text-muted-foreground">
                 {firstSlot ? `第${firstSlot.startPeriod}—${firstSlot.endPeriod}节` : "节次待完善"}
