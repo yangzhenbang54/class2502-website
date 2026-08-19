@@ -20,7 +20,7 @@ export function StatsCards({ stats }: StatsCardsProps) {
       {STAT_ITEMS.map(({ key, label, icon: Icon }) => (
         <div
           key={key}
-          className="flex min-w-0 items-center gap-3 border-r border-[var(--dashboard-line)] px-4 py-5 transition-colors hover:bg-[rgba(125,163,147,0.07)] even:border-r-0 lg:even:border-r lg:last:border-r-0"
+          className="flex min-w-0 items-center gap-3 border-r border-[var(--dashboard-line)] px-4 py-5 transition-colors hover:bg-[var(--dashboard-paper-muted)] even:border-r-0 lg:even:border-r lg:last:border-r-0"
         >
           <Icon
             aria-hidden="true"
