@@ -25,10 +25,10 @@ export function UserMenu({ user, tone = "default" }: UserMenuProps) {
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          "flex w-full items-center gap-3 rounded-[10px] p-2 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          "flex w-full items-center gap-3 rounded-[10px] p-2 text-left transition-colors focus:outline-none",
           inverse
-            ? "bg-white/[.07] hover:bg-white/10 focus-visible:ring-[var(--dashboard-amber)] focus-visible:ring-offset-[var(--dashboard-forest)]"
-            : "hover:bg-muted"
+            ? "bg-white/[.07] hover:bg-white/10"
+            : "hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         )}
       >
         <div
