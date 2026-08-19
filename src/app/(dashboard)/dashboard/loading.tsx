@@ -7,7 +7,7 @@ const noticeRows = Array.from({ length: 2 });
 export default function DashboardLoading() {
   return (
     <div className="space-y-7">
-      <header className="flex items-end justify-between gap-6">
+      <header className="flex flex-col gap-5 border-b border-[var(--dashboard-line)] pb-6 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
         <div>
           <div className="flex items-center gap-3">
             <Skeleton className="h-px w-7 rounded-none bg-[var(--dashboard-amber)]" />
@@ -15,17 +15,26 @@ export default function DashboardLoading() {
           </div>
           <Skeleton className="mt-3 h-12 w-[min(18rem,70vw)] sm:h-16" />
         </div>
-        <Skeleton className="hidden h-4 w-40 sm:block" />
+        <div className="hidden shrink-0 items-center gap-3 sm:flex" aria-hidden="true">
+          <Skeleton className="h-4 w-4 rounded-full bg-[var(--dashboard-amber)]" />
+          <Skeleton className="h-4 w-8" />
+          <Skeleton className="h-4 w-px rounded-none bg-[var(--dashboard-line)]" />
+          <Skeleton className="h-4 w-10" />
+          <Skeleton className="h-4 w-16" />
+        </div>
       </header>
 
       <section aria-label="首页统计加载中" className="grid grid-cols-2 border-y border-[var(--dashboard-line)] lg:grid-cols-4">
         {stats.map((_, index) => (
           <div
             key={index}
-            className="space-y-3 border-r border-[var(--dashboard-line)] px-4 py-5 even:border-r-0 lg:even:border-r lg:last:border-r-0"
+            className="flex min-w-0 items-center gap-3 border-r border-[var(--dashboard-line)] px-4 py-5 even:border-r-0 lg:even:border-r lg:last:border-r-0"
           >
-            <Skeleton className="h-3 w-16" />
-            <Skeleton className="h-7 w-12" />
+            <Skeleton className="h-5 w-5 shrink-0 rounded-full" />
+            <div className="space-y-1.5">
+              <Skeleton className="h-7 w-12" />
+              <Skeleton className="h-3 w-16" />
+            </div>
           </div>
         ))}
       </section>
@@ -43,8 +52,11 @@ export default function DashboardLoading() {
                 className="grid grid-cols-[6.25rem_1.25rem_minmax(0,1fr)] gap-3 border-b border-[var(--dashboard-line)] px-2 py-4 sm:grid-cols-[7rem_1.5rem_minmax(0,1fr)_auto] sm:px-3"
               >
                 <Skeleton className="mt-1 h-4 w-20" />
-                <div className="flex justify-center pt-1">
-                  <Skeleton className="h-3 w-3 rounded-full bg-[var(--dashboard-amber)]" />
+                <div className="relative flex justify-center" aria-hidden="true">
+                  <Skeleton className="relative z-10 mt-1.5 h-3 w-3 rounded-full border-2 border-[var(--dashboard-paper)] bg-[var(--dashboard-amber)]" />
+                  {index < courseRows.length - 1 && (
+                    <span className="absolute bottom-[-1.1rem] top-5 w-px bg-[var(--dashboard-line)]" />
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Skeleton className="h-4 w-2/3" />
