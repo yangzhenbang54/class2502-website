@@ -30,7 +30,7 @@ export function TodayCourses({ courses }: TodayCoursesProps) {
           <Link
             key={course.id}
             href={`/courses/${course.id}`}
-            className="group grid grid-cols-[4.5rem_1.25rem_minmax(0,1fr)] gap-3 border-b border-[var(--dashboard-line)] px-2 py-4 transition-colors hover:bg-[var(--dashboard-paper-muted)] focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:grid-cols-[5.25rem_1.5rem_minmax(0,1fr)_auto] sm:px-3"
+            className="group grid grid-cols-[6.25rem_1.25rem_minmax(0,1fr)] gap-3 border-b border-[var(--dashboard-line)] px-2 py-4 transition-colors hover:bg-[var(--dashboard-paper-muted)] focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:grid-cols-[7rem_1.5rem_minmax(0,1fr)_auto] sm:px-3"
           >
             <div className="pt-0.5 text-right">
               <time className="block font-mono text-sm font-semibold tabular-nums text-[var(--dashboard-forest)]">
