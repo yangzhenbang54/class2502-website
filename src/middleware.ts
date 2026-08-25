@@ -3,14 +3,13 @@
  *
  * Layer 2 of defense-in-depth (per 07_Security.md):
  * - Refreshes the Supabase auth session cookie on every navigation
- * - Redirects unauthenticated users away from protected routes
- * - Redirects authenticated users away from auth pages (/login)
- * - Allows first-time password change flow (/change-password)
+ * - Public pages are available without an account.
+ * - Existing sessions are still refreshed so administrators and committee
+ *   members can use protected write actions.
  */
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/admin", "/profile", "/notices", "/courses", "/resources", "/members", "/albums", "/activities", "/files"];
 const AUTH_PREFIXES = ["/login"];
 
 export async function middleware(request: NextRequest) {
@@ -34,52 +33,15 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Refresh any existing session cookie; visitors without a session continue
+  // through as public guests.
+  await supabase.auth.getUser();
 
-  const isProtected = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p));
   const isAuthPage = AUTH_PREFIXES.some((p) => pathname.startsWith(p));
-  const isChangePassword = pathname.startsWith("/change-password");
 
-  if (isProtected && !user) {
-    // Unauthenticated → redirect to login
-    const redirectUrl = new URL("/login", request.url);
-    return NextResponse.redirect(redirectUrl);
-  }
-
-  let account:
-    | { password_changed_at: string | null; is_active: boolean }
-    | null
-    | undefined;
-
-  if (user && (isAuthPage || isProtected)) {
-    const { data } = await supabase
-      .from("students")
-      .select("password_changed_at, is_active")
-      .eq("id", user.id)
-      .maybeSingle();
-    account = data;
-
-    if (!account || !account.is_active) {
-      await supabase.auth.signOut();
-      return NextResponse.redirect(new URL("/login", request.url));
-    }
-  }
-
-  if (user && isAuthPage) {
-    if (account && !account.password_changed_at) {
-      return NextResponse.redirect(new URL("/change-password", request.url));
-    }
-
-    return NextResponse.redirect(new URL("/dashboard", request.url));
-  }
-
-  if (user && isProtected && !isChangePassword) {
-    if (account && !account.password_changed_at) {
-      return NextResponse.redirect(new URL("/change-password", request.url));
-    }
-  }
+  // The public site no longer shows a login screen. Keep the old route as a
+  // compatibility redirect for bookmarks and stale links.
+  if (isAuthPage) return NextResponse.redirect(new URL("/dashboard", request.url));
 
   return response;
 }

@@ -93,18 +93,16 @@ export async function finalizePhotoUploads(albumId: string, uploads: { storagePa
 
 export async function getPhotoSignedUrl(photoId: string, transform?: { width: number; height: number }): Promise<ActionResult<{ signedUrl: string }>> {
   try {
-    const user = await requireAuth();
     const supabase = await createClient();
     const { data: photo } = await supabase.from("photos").select("url, album_id").eq("id", photoId).single();
     if (!photo) return { success: false, error: { code: "NOT_FOUND", message: "照片不存在" } };
 
     const { data: album } = await supabase.from("albums").select("is_published, deleted_at").eq("id", photo.album_id).single();
     if (!album || album.deleted_at) return { success: false, error: { code: "NOT_FOUND", message: "相册不存在" } };
-    if (user.role === "student" && !album.is_published) return { success: false, error: { code: "PERMISSION_DENIED", message: "无权查看" } };
+    if (!album.is_published) return { success: false, error: { code: "PERMISSION_DENIED", message: "无权查看" } };
 
-    const { data, error } = await supabase.storage.from("photos").createSignedUrl(photo.url, transform ? 600 : 60, transform ? { transform: { width: transform.width, height: transform.height, resize: "cover" as const } } as Record<string, unknown> : undefined);
-    if (error || !data?.signedUrl) return { success: false, error: { code: "STORAGE_ERROR", message: "无法生成链接" } };
-    return { success: true, data: { signedUrl: data.signedUrl } };
+    const { data } = supabase.storage.from("photos").getPublicUrl(photo.url, transform ? { transform: { width: transform.width, height: transform.height, resize: "cover" } } : undefined);
+    return { success: true, data: { signedUrl: data.publicUrl } };
   } catch (e) { console.error("[getPhotoSignedUrl]", e); return { success: false, error: { code: "DATABASE_ERROR", message: "操作失败" } }; }
 }
 

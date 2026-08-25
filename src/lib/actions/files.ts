@@ -88,13 +88,11 @@ export async function finalizeFileUpload(storagePath: string, originalName: stri
 // ============================================================
 export async function getSignedFileUrl(fileId: string): Promise<ActionResult<{ signedUrl: string }>> {
   try {
-    await requireAuth();
     const supabase = await createClient();
     const { data: file } = await supabase.from("files").select("file_url").eq("id", fileId).is("deleted_at", null).single();
     if (!file) return { success: false, error: { code: "NOT_FOUND", message: "文件不存在" } };
-    const { data, error } = await supabase.storage.from("files").createSignedUrl(file.file_url, 60);
-    if (error || !data?.signedUrl) return { success: false, error: { code: "STORAGE_ERROR", message: "无法生成下载链接" } };
-    return { success: true, data: { signedUrl: data.signedUrl } };
+    const { data } = supabase.storage.from("files").getPublicUrl(file.file_url);
+    return { success: true, data: { signedUrl: data.publicUrl } };
   } catch (e) { console.error("[getSignedFileUrl]", e); return { success: false, error: { code: "DATABASE_ERROR", message: "下载失败" } }; }
 }
 
@@ -103,13 +101,11 @@ export async function getSignedFileUrl(fileId: string): Promise<ActionResult<{ s
 // ============================================================
 export async function getSignedCourseFileUrl(fileId: string): Promise<ActionResult<{ signedUrl: string }>> {
   try {
-    await requireAuth();
     const supabase = await createClient();
     const { data: file } = await supabase.from("course_files").select("file_url").eq("id", fileId).is("deleted_at", null).single();
     if (!file) return { success: false, error: { code: "NOT_FOUND", message: "文件不存在" } };
-    const { data, error } = await supabase.storage.from("course-files").createSignedUrl(file.file_url, 60);
-    if (error || !data?.signedUrl) return { success: false, error: { code: "STORAGE_ERROR", message: "无法生成下载链接" } };
-    return { success: true, data: { signedUrl: data.signedUrl } };
+    const { data } = supabase.storage.from("course-files").getPublicUrl(file.file_url);
+    return { success: true, data: { signedUrl: data.publicUrl } };
   } catch (e) { console.error("[getSignedCourseFileUrl]", e); return { success: false, error: { code: "DATABASE_ERROR", message: "下载失败" } }; }
 }
 

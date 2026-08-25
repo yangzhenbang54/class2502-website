@@ -12,11 +12,9 @@ type ResourceUpdate = Database["public"]["Tables"]["resources"]["Update"];
 
 export async function prepareResourceAccess(resourceId: string): Promise<ActionResult<{ type: "storage"; signedUrl: string } | { type: "external"; url: string }>> {
   try {
-    await requireAuth();
     const supabase = await createClient();
     const { data: resource } = await supabase.from("resources").select("file_url").eq("id", resourceId).is("deleted_at", null).single();
     if (!resource) return { success: false, error: { code: "NOT_FOUND", message: "资源不存在" } };
-    await supabase.rpc("record_resource_download", { p_resource_id: resourceId });
     if (!resource.file_url) return { success: false, error: { code: "NOT_FOUND", message: "该资源没有可访问的链接" } };
     if (resource.file_url.startsWith("http://") || resource.file_url.startsWith("https://")) return { success: true, data: { type: "external", url: resource.file_url } };
     const { data, error } = await supabase.storage.from("resources").createSignedUrl(resource.file_url, 60);
@@ -28,13 +26,11 @@ export async function prepareResourceAccess(resourceId: string): Promise<ActionR
 /** Get signed URL for a specific file by its files table ID */
 export async function getFileDownloadUrl(fileId: string): Promise<ActionResult<{ signedUrl: string; originalName: string }>> {
   try {
-    await requireAuth();
     const supabase = await createClient();
     const { data: file } = await supabase.from("files").select("file_url, original_name").eq("id", fileId).is("deleted_at", null).single();
     if (!file) return { success: false, error: { code: "NOT_FOUND", message: "文件不存在" } };
-    const { data, error } = await supabase.storage.from("files").createSignedUrl(file.file_url, 60);
-    if (error || !data?.signedUrl) return { success: false, error: { code: "STORAGE_ERROR", message: "无法生成下载链接" } };
-    return { success: true, data: { signedUrl: data.signedUrl, originalName: file.original_name } };
+    const { data } = supabase.storage.from("files").getPublicUrl(file.file_url);
+    return { success: true, data: { signedUrl: data.publicUrl, originalName: file.original_name } };
   } catch (e) { console.error("[getFileDownloadUrl]", e); return { success: false, error: { code: "DATABASE_ERROR", message: "下载失败" } }; }
 }
 
