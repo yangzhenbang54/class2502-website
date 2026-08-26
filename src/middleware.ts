@@ -10,8 +10,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
-const AUTH_PREFIXES = ["/login"];
-
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const response = NextResponse.next({ request });
@@ -37,11 +35,11 @@ export async function middleware(request: NextRequest) {
   // through as public guests.
   await supabase.auth.getUser();
 
-  const isAuthPage = AUTH_PREFIXES.some((p) => pathname.startsWith(p));
-
-  // The public site no longer shows a login screen. Keep the old route as a
-  // compatibility redirect for bookmarks and stale links.
-  if (isAuthPage) return NextResponse.redirect(new URL("/dashboard", request.url));
+  // Login is intentionally removed; keep old bookmarks working by sending
+  // them directly to the public dashboard.
+  if (pathname.startsWith("/login")) {
+    return NextResponse.redirect(new URL("/dashboard", request.url));
+  }
 
   return response;
 }

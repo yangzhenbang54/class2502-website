@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** Kept as a compatibility route; the class site is publicly browsable. */
+// Login UI removed: legacy links go straight to the public dashboard.
 export default function LoginPage() {
   redirect("/dashboard");
 }
