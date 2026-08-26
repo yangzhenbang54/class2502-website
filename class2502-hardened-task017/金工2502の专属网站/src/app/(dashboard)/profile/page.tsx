@@ -2,9 +2,7 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { ProfileForm } from "@/components/features/members/profile-form";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { MemberRoleBadge } from "@/components/features/members/member-role-badge";
-import { KeyRound } from "lucide-react";
 
 const BG_COLORS = ["bg-blue-50 text-blue-600","bg-green-50 text-green-600","bg-amber-50 text-amber-600","bg-purple-50 text-purple-600","bg-rose-50 text-rose-600"];
 
@@ -35,9 +33,6 @@ export default async function ProfilePage() {
             <div className="flex justify-between py-2 text-sm"><span className="text-muted-foreground">爱好</span><span>{(user.profile.hobbies ?? []).length > 0 ? (user.profile.hobbies ?? []).join("、") : "—"}</span></div>
           </>
         )}
-        <div className="flex gap-3 pt-2">
-          <Button asChild variant="outline"><Link href="/profile/change-password"><KeyRound className="mr-1.5 h-4 w-4" strokeWidth={1.5} />修改密码</Link></Button>
-        </div>
       </CardContent>
     </Card>
 
