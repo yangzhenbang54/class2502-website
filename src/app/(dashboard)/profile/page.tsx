@@ -1,10 +1,7 @@
-import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { ProfileForm } from "@/components/features/members/profile-form";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { MemberRoleBadge } from "@/components/features/members/member-role-badge";
-import { KeyRound } from "lucide-react";
 
 const BG_COLORS = ["bg-blue-950/40 text-blue-600","bg-green-50 text-green-600","bg-amber-50 text-amber-600","bg-purple-50 text-purple-600","bg-rose-50 text-rose-600"];
 
@@ -27,17 +24,14 @@ export default async function ProfilePage() {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex justify-between border-b border-white/[0.06] py-2 text-sm"><span className="text-muted-foreground">邮箱</span><span>{user.email || "—"}</span></div>
+        <div className="flex justify-between border-b border-border py-2 text-sm"><span className="text-muted-foreground">邮箱</span><span>{user.email || "—"}</span></div>
         {user.profile && (
           <>
-            <div className="flex justify-between border-b border-white/[0.06] py-2 text-sm"><span className="text-muted-foreground">昵称</span><span>{user.profile.nickname || "—"}</span></div>
-            <div className="flex justify-between border-b border-white/[0.06] py-2 text-sm"><span className="text-muted-foreground">家乡</span><span>{user.profile.hometown || "—"}</span></div>
+            <div className="flex justify-between border-b border-border py-2 text-sm"><span className="text-muted-foreground">昵称</span><span>{user.profile.nickname || "—"}</span></div>
+            <div className="flex justify-between border-b border-border py-2 text-sm"><span className="text-muted-foreground">家乡</span><span>{user.profile.hometown || "—"}</span></div>
             <div className="flex justify-between py-2 text-sm"><span className="text-muted-foreground">爱好</span><span>{(user.profile.hobbies ?? []).length > 0 ? (user.profile.hobbies ?? []).join("、") : "—"}</span></div>
           </>
         )}
-        <div className="flex gap-3 pt-2">
-          <Button asChild variant="outline"><Link href="/profile/change-password"><KeyRound className="mr-1.5 h-4 w-4" strokeWidth={1.5} />修改密码</Link></Button>
-        </div>
       </CardContent>
     </Card>
 
