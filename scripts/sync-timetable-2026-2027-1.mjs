@@ -10,10 +10,9 @@ const weeks = (...ranges) => ranges.flatMap(([start, end, step = 1]) => {
 const colors = ["#2563EB", "#0F766E", "#9333EA", "#C2410C", "#0369A1", "#B45309", "#BE123C", "#4F46E5", "#15803D", "#A21CAF"];
 const courses = [
   { name: "商业经济学", code: ".005", teacher: "Flynn Grace", classroom: "博观楼JB201", color: colors[0], slots: [
-    { weekday: 1, startPeriod: 1, endPeriod: 4, weeks: weeks([1, 4], [6, 9]) },
-    { weekday: 2, startPeriod: 3, endPeriod: 3, weeks: weeks([1, 2]), },
-    { weekday: 3, startPeriod: 1, endPeriod: 4, weeks: weeks([1, 3], [5, 8]) },
-    { weekday: 4, startPeriod: 1, endPeriod: 4, weeks: weeks([1, 3], [5, 8]) },
+    { weekday: 1, startPeriod: 1, endPeriod: 3, weeks: weeks([1, 4], [6, 9]) },
+    { weekday: 3, startPeriod: 1, endPeriod: 3, weeks: weeks([1, 3], [5, 8]) },
+    { weekday: 4, startPeriod: 1, endPeriod: 3, weeks: weeks([1, 3], [5, 8]) },
     { weekday: 4, startPeriod: 11, endPeriod: 11, weeks: weeks([1, 3], [5, 9]) },
     { weekday: 4, startPeriod: 12, endPeriod: 13, weeks: [9], classroom: "博观楼JB302" },
     { weekday: 5, startPeriod: 3, endPeriod: 3, weeks: [1, 2, 5] },

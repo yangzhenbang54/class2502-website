@@ -157,9 +157,9 @@ export default async function TimetablePage({ searchParams }: Props) {
                           borderLeft: `3px solid ${block.color}`,
                         }}
                       >
-                        <span className="truncate font-semibold text-white">{block.name}</span>
-                        {block.teacher && <span className="mt-1 truncate text-[10px] text-white/80">{block.teacher}</span>}
-                        {block.classroom && <span className="truncate text-[10px] text-white/65">{block.classroom}</span>}
+                        <span className="truncate font-semibold text-white" style={{ color: "#F8FAFC" }}>{block.name}</span>
+                        {block.teacher && <span className="mt-1 truncate text-[10px] text-white/80" style={{ color: "rgba(248,250,252,0.82)" }}>{block.teacher}</span>}
+                        {block.classroom && <span className="truncate text-[10px] text-white/65" style={{ color: "rgba(248,250,252,0.68)" }}>{block.classroom}</span>}
                       </div>
                     </Link>
                   );
