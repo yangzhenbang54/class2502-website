@@ -22,7 +22,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <span className="text-sm font-semibold text-foreground">金工2502</span>
         </div>
 
-        <div className="flex-1 overflow-hidden py-2">
+        {/* Key: establishes the flexible height boundary for the navigation. */}
+        <div className="flex min-h-0 flex-1 overflow-hidden">
           <OptionWheel />
         </div>
 

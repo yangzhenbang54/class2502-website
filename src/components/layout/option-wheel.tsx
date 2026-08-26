@@ -1,8 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useState, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { useReducedMotion } from "motion/react";
 import type { LucideIcon } from "lucide-react";
 import { LayoutDashboard, Bell, BookOpen, FileText, Users, Camera, Calendar, Folder } from "lucide-react";
 
@@ -19,126 +17,50 @@ const ITEMS: NavItem[] = [
   { href: "/files", label: "文件中心", icon: Folder },
 ];
 
-const ITEM_HEIGHT = 88;
-const VISIBLE_COUNT = 4;
-const CONTAINER_HEIGHT = ITEM_HEIGHT * VISIBLE_COUNT;
-
 export function OptionWheel() {
   const router = useRouter();
   const pathname = usePathname();
-  const reduce = useReducedMotion();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [scrollOffset, setScrollOffset] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const dragStart = useRef(0);
-  const dragOffset = useRef(0);
 
   const currentIndex = ITEMS.findIndex(
     (item) => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href))
   );
   const activeIdx = currentIndex >= 0 ? currentIndex : 0;
-  const totalHeight = ITEMS.length * ITEM_HEIGHT;
-  const maxScroll = totalHeight - CONTAINER_HEIGHT;
-
-  useEffect(() => {
-    const target = activeIdx * ITEM_HEIGHT - (CONTAINER_HEIGHT - ITEM_HEIGHT) / 2;
-    setScrollOffset(Math.max(0, Math.min(target, maxScroll)));
-  }, [activeIdx, maxScroll]);
-
-  const handleWheel = useCallback((e: WheelEvent) => {
-    e.preventDefault();
-    setScrollOffset((prev) => Math.max(0, Math.min(prev + e.deltaY * 0.6, maxScroll)));
-  }, [maxScroll]);
-
-  const handlePointerDown = useCallback((e: React.PointerEvent) => {
-    setIsDragging(true);
-    dragStart.current = e.clientY;
-    dragOffset.current = scrollOffset;
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
-  }, [scrollOffset]);
-
-  const handlePointerMove = useCallback((e: React.PointerEvent) => {
-    if (!isDragging) return;
-    const dy = dragStart.current - e.clientY;
-    setScrollOffset(Math.max(0, Math.min(dragOffset.current + dy, maxScroll)));
-  }, [isDragging, maxScroll]);
-
-  const handlePointerUp = useCallback(() => setIsDragging(false), []);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el || reduce) return;
-    el.addEventListener("wheel", handleWheel, { passive: false });
-    return () => el.removeEventListener("wheel", handleWheel);
-  }, [handleWheel, reduce]);
-
-  const getItemStyle = (idx: number) => {
-    const itemCenter = idx * ITEM_HEIGHT + ITEM_HEIGHT / 2;
-    const viewCenter = scrollOffset + CONTAINER_HEIGHT / 2;
-    const dist = Math.abs(itemCenter - viewCenter);
-    const maxDist = CONTAINER_HEIGHT / 2 + ITEM_HEIGHT;
-    const t = Math.max(0, 1 - dist / maxDist);
-    const easedT = t < 0.25 ? t / 0.25 * 0.25 : 0.25 + (t - 0.25) * 0.75 / 0.75;
-
-    return {
-      opacity: 0.2 + easedT * 0.8,
-      scale: 0.78 + easedT * 0.22,
-    };
-  };
 
   return (
+    /* Key: fills the flex-1 parent without a fixed pixel height. */
     <nav
-      ref={containerRef}
-      className="relative h-full select-none overflow-hidden"
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      style={{ height: CONTAINER_HEIGHT, touchAction: "none" }}
+      className="flex h-full min-h-0 w-full flex-col"
       aria-label="主导航"
     >
-      <div
-        className="absolute left-0 right-0 flex flex-col gap-1 transition-[transform] duration-700 ease-out"
-        style={{
-          transform: `translateY(${-scrollOffset}px)`,
-          transitionDuration: isDragging ? "0ms" : "700ms",
-          transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
-        }}
-      >
-        {ITEMS.map((item, i) => {
-          const isActive = i === activeIdx;
-          const style = getItemStyle(i);
+      {ITEMS.map((item, i) => {
+        const isActive = i === activeIdx;
 
-          return (
-            <button
-              key={item.href}
-              onClick={() => { if (!isDragging) router.push(item.href); }}
-              className={`flex w-full items-center gap-4 px-6 text-left transition-all duration-500 ${
-                isActive
-                  ? "font-medium text-foreground"
-                  : "text-muted-foreground"
+        return (
+          /* Key: every item shares the available vertical space. */
+          <button
+            key={item.href}
+            onClick={() => router.push(item.href)}
+            className={`flex min-h-0 flex-1 items-center gap-4 px-6 text-left transition-all duration-500 ${
+              isActive
+                ? "font-medium text-foreground"
+                : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+            }`}
+            style={isActive ? {
+              background: "linear-gradient(90deg, rgba(71,186,154,0.12) 0%, rgba(71,186,154,0.04) 40%, transparent 100%)",
+            } : undefined}
+          >
+            <item.icon
+              className={`h-5 w-5 shrink-0 transition-all duration-500 ${
+                isActive ? "text-primary" : "text-muted-foreground"
               }`}
-              style={{
-                height: ITEM_HEIGHT,
-                opacity: style.opacity,
-                transform: `scale(${style.scale})`,
-                ...(isActive ? {
-                  background: "linear-gradient(90deg, rgba(71,186,154,0.12) 0%, rgba(71,186,154,0.04) 40%, transparent 100%)",
-                } : {}),
-              }}
-            >
-              <item.icon
-                className={`h-5 w-5 shrink-0 transition-all duration-500 ${
-                  isActive ? "text-primary" : "text-muted-foreground"
-                }`}
-                strokeWidth={isActive ? 2 : 1.5}
-              />
-              <span className="truncate text-[15px]">
-                {item.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+              strokeWidth={isActive ? 2 : 1.5}
+            />
+            <span className="truncate text-[15px]">
+              {item.label}
+            </span>
+          </button>
+        );
+      })}
     </nav>
   );
 }
