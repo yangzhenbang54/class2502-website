@@ -11,10 +11,11 @@ import { DashboardContent } from "@/components/motion/dashboard-content";
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
 
+  // Key: give the flex column a definite viewport height for h-full inheritance.
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex h-[100dvh] min-h-0 bg-background">
       {/* Sidebar — 暖白轻量胶囊导航 */}
-      <aside className="hidden lg:flex lg:w-[248px] lg:flex-col border-r border-border bg-card/60">
+      <aside className="hidden h-full lg:flex lg:w-[248px] lg:flex-col border-r border-border bg-card/60">
         <div className="flex h-14 items-center gap-2.5 border-b border-border px-5">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10">
             <GraduationCap className="h-4 w-4 text-primary" strokeWidth={1.5} />
