@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 
-// Login UI removed: legacy links go straight to the public dashboard.
-export default function LoginPage() {
+export default function LoginRedirect() {
   redirect("/dashboard");
 }

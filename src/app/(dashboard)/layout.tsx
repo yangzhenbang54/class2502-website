@@ -5,7 +5,6 @@ import { getCurrentUser } from "@/lib/auth";
 import { GraduationCap, Settings } from "lucide-react";
 import { OptionWheel } from "@/components/layout/option-wheel";
 import { DockNav } from "@/components/layout/dock-nav";
-import { UserMenu } from "@/components/layout/user-menu";
 import { DashboardContent } from "@/components/motion/dashboard-content";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -37,14 +36,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         )}
 
-        <div className="border-t border-border p-3">
-          {user ? <UserMenu user={user} /> : (
-            <div className="flex items-center gap-3 p-2">
-              <div className="h-8 w-8 rounded-full bg-muted" />
-              <div className="text-sm text-muted-foreground">未登录</div>
-            </div>
-          )}
-        </div>
       </aside>
 
       {/* Main content */}
