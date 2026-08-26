@@ -14,6 +14,8 @@ export interface TimeSlot {
   weekday: number;
   startPeriod: number;
   endPeriod: number;
+  /** Optional teaching weeks (1-based). Omitted means every week. */
+  weeks?: number[];
 }
 
 const DAY_LABELS: Record<number, string> = { 1: "周一", 2: "周二", 3: "周三", 4: "周四", 5: "周五", 6: "周六", 7: "周日" };
@@ -36,7 +38,10 @@ export function parseCourseSlots(raw: unknown): TimeSlot[] {
         const ep = typeof s["endPeriod"] === "number" ? s["endPeriod"] : undefined;
         if (w === undefined || sp === undefined || ep === undefined) return null;
         if (w < 1 || w > 7 || sp < 1 || sp > 13 || ep < 1 || ep > 13 || sp > ep) return null;
-        return { weekday: w, startPeriod: sp, endPeriod: ep } as TimeSlot;
+        const weeks = Array.isArray(s["weeks"])
+          ? (s["weeks"] as unknown[]).filter((week): week is number => typeof week === "number" && Number.isInteger(week) && week > 0)
+          : undefined;
+        return { weekday: w, startPeriod: sp, endPeriod: ep, ...(weeks?.length ? { weeks } : {}) } as TimeSlot;
       })
       .filter((s): s is TimeSlot => s !== null);
   }
@@ -47,7 +52,10 @@ export function parseCourseSlots(raw: unknown): TimeSlot[] {
     const sp = typeof s["start_period"] === "number" ? s["start_period"] : undefined;
     const ep = typeof s["end_period"] === "number" ? s["end_period"] : undefined;
     if (w !== undefined && sp !== undefined && ep !== undefined && w >= 1 && w <= 7 && sp >= 1 && ep >= 1 && sp <= ep) {
-      return [{ weekday: w, startPeriod: sp, endPeriod: ep }];
+      const weeks = Array.isArray(s["weeks"])
+        ? (s["weeks"] as unknown[]).filter((week): week is number => typeof week === "number" && Number.isInteger(week) && week > 0)
+        : undefined;
+      return [{ weekday: w, startPeriod: sp, endPeriod: ep, ...(weeks?.length ? { weeks } : {}) }];
     }
   }
   return [];

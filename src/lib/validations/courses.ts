@@ -6,6 +6,7 @@ const TimeSlotSchema = z.object({
   weekday: z.number().int().min(1).max(7),
   startPeriod: z.number().int().min(1).max(13),
   endPeriod: z.number().int().min(1).max(13),
+  weeks: z.array(z.number().int().min(1).max(30)).optional(),
 }).refine((s) => s.startPeriod <= s.endPeriod, { message: "开始节次不能晚于结束节次" });
 
 export const CreateCourseSchema = z.object({

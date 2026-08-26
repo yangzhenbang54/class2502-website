@@ -12,6 +12,7 @@ const TOTAL_DAYS = 7;
 const PERIOD_LABEL_COL = 1;
 const FIRST_DAY_COL = 2;
 const HEADER_ROW = 1;
+const SEMESTER_START = new Date("2026-08-24T00:00:00+08:00");
 
 const PERIOD_TIMES: Record<number, string> = {
   1: "8:20~9:00", 2: "9:05~9:45", 3: "10:00~10:40", 4: "10:45~11:25",
@@ -25,6 +26,7 @@ export default async function TimetablePage({ searchParams }: Props) {
   const raw = await searchParams;
   const offset = Number(raw["week"] ?? "0");
   const weekStart = getWeekStart(offset);
+  const semesterWeek = Math.floor((weekStart.getTime() - SEMESTER_START.getTime()) / (7 * 24 * 60 * 60 * 1000)) + 1;
 
   const supabase = await createClient();
   const { data: courses } = await supabase.from("courses").select("id, name, teacher, classroom, color, schedule").is("deleted_at", null).order("name");
@@ -36,6 +38,7 @@ export default async function TimetablePage({ searchParams }: Props) {
   for (const c of (courses ?? [])) {
     const slots = parseCourseSlots(c.schedule);
     for (const s of slots) {
+      if (s.weeks && !s.weeks.includes(semesterWeek)) continue;
       courseBlocks.push({
         weekday: s.weekday, startPeriod: s.startPeriod, endPeriod: s.endPeriod,
         id: c.id, name: c.name, teacher: c.teacher, classroom: c.classroom, color: c.color ?? "#3B82F6",
