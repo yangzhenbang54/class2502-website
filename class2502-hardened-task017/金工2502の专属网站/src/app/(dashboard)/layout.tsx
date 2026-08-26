@@ -4,7 +4,6 @@ import { getCurrentUser } from "@/lib/auth";
 import { GraduationCap, LayoutDashboard, Bell, BookOpen, FileText, Users, Camera, Calendar, Folder, Settings } from "lucide-react";
 import { NavLink } from "@/components/layout/nav-link";
 import { MobileNavLink } from "@/components/layout/mobile-nav-link";
-import { UserMenu } from "@/components/layout/user-menu";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "首页", icon: LayoutDashboard },
@@ -47,14 +46,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         )}
 
-        <div className="border-t border-zinc-200/60 p-3">
-          {user ? <UserMenu user={user} /> : (
-            <div className="flex items-center gap-3 p-2">
-              <div className="h-8 w-8 rounded-full bg-zinc-100" />
-              <div className="text-sm text-zinc-400">未登录</div>
-            </div>
-          )}
-        </div>
       </aside>
 
       {/* Main */}
