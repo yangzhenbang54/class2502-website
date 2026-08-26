@@ -69,7 +69,7 @@ export default async function TimetablePage({ searchParams }: Props) {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-border/60 bg-card shadow-sm">
+      <div className="overflow-x-auto rounded-xl border border-border/70 bg-card shadow-sm">
         {courses && courses.length === 0 ? (
           <div className="flex flex-col items-center py-20 text-center">
             <p className="text-lg font-medium text-muted-foreground">本学期暂未添加课程</p>
@@ -86,7 +86,7 @@ export default async function TimetablePage({ searchParams }: Props) {
             {/* ===== Header Row ===== */}
             {/* Corner cell: "节次/时间" */}
             <div
-              className="sticky top-0 z-20 flex flex-col items-center justify-center border-b border-r border-border/70 bg-muted px-1 py-1.5"
+              className="sticky top-0 z-20 flex flex-col items-center justify-center border-b border-r border-border/45 bg-muted/80 px-1 py-1.5"
               style={{ gridColumn: `${PERIOD_LABEL_COL}`, gridRow: `${HEADER_ROW}` }}
             >
               <span className="text-[10px] font-medium text-muted-foreground">节次</span>
@@ -98,7 +98,7 @@ export default async function TimetablePage({ searchParams }: Props) {
               return (
                 <div
                   key={label}
-                  className={`sticky top-0 z-20 flex flex-col items-center justify-center border-b border-r border-border/70 py-1.5 ${isToday ? "bg-primary/15" : "bg-muted"}`}
+                  className={`sticky top-0 z-20 flex flex-col items-center justify-center border-b border-r border-border/45 py-1.5 ${isToday ? "bg-primary/15" : "bg-muted/80"}`}
                   style={{ gridColumn: `${FIRST_DAY_COL + i}`, gridRow: `${HEADER_ROW}` }}
                 >
                   <span className={`text-xs font-semibold ${isToday ? "text-primary" : "text-foreground/80"}`}>{label}</span>
@@ -117,7 +117,7 @@ export default async function TimetablePage({ searchParams }: Props) {
               return (
                 <div
                   key={`label-${period}`}
-                  className={`flex flex-col items-center justify-center border-b border-r border-border/35 bg-muted/70 text-center ${isBreakBoundary ? "border-t-2 border-border/70" : ""}`}
+                  className={`flex flex-col items-center justify-center border-b border-r border-border/25 bg-muted/45 text-center ${isBreakBoundary ? "border-t-2 border-border/50" : ""}`}
                   style={{ gridColumn: `${PERIOD_LABEL_COL}`, gridRow: `${row}` }}
                 >
                   <span className="text-[11px] font-semibold text-foreground/80">{period}</span>
@@ -144,22 +144,22 @@ export default async function TimetablePage({ searchParams }: Props) {
                     <Link
                       key={`${weekday}-${period}`}
                       href={`/courses/${block.id}`}
-                      className={`group relative z-10 border-b border-r border-border/35 p-1 transition-colors hover:z-20 ${period === 6 || period === 11 ? "border-t-2 border-border/70" : ""}`}
+                      className={`group relative z-10 border-b border-r border-border/25 p-1 transition-colors hover:z-20 ${period === 6 || period === 11 ? "border-t-2 border-border/50" : ""}`}
                       style={{
                         gridColumn: `${col}`,
                         gridRow: `${row} / span ${span}`,
                       }}
                     >
                       <div
-                        className="flex h-full min-h-0 flex-col rounded-lg p-2 text-[11px] leading-tight shadow-[0_8px_18px_rgba(0,0,0,0.16)] transition-colors group-hover:brightness-110"
+                        className="flex h-full min-h-0 flex-col rounded-md p-2 text-[11px] leading-tight shadow-[0_6px_14px_rgba(0,0,0,0.18)] transition-colors group-hover:brightness-110"
                         style={{
-                          backgroundColor: `${block.color}26`,
+                          backgroundColor: `${block.color}42`,
                           borderLeft: `3px solid ${block.color}`,
                         }}
                       >
-                        <span className="truncate font-semibold text-foreground">{block.name}</span>
-                        {block.teacher && <span className="mt-1 truncate text-[10px] text-foreground/70">{block.teacher}</span>}
-                        {block.classroom && <span className="truncate text-[10px] text-foreground/70">{block.classroom}</span>}
+                        <span className="truncate font-semibold text-white">{block.name}</span>
+                        {block.teacher && <span className="mt-1 truncate text-[10px] text-white/80">{block.teacher}</span>}
+                        {block.classroom && <span className="truncate text-[10px] text-white/65">{block.classroom}</span>}
                       </div>
                     </Link>
                   );
