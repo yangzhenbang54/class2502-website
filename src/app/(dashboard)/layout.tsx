@@ -5,7 +5,6 @@ import { getCurrentUser } from "@/lib/auth";
 import { GraduationCap, Settings } from "lucide-react";
 import { OptionWheel } from "@/components/layout/option-wheel";
 import { DockNav } from "@/components/layout/dock-nav";
-import { DashboardContent } from "@/components/motion/dashboard-content";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
@@ -41,7 +40,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       {/* Main content */}
       <main className="flex-1 overflow-y-auto bg-background">
         <div className="mx-auto max-w-[1400px] px-6 py-8 pb-24 lg:pb-8">
-          <DashboardContent>{children}</DashboardContent>
+          {children}
         </div>
       </main>
 
