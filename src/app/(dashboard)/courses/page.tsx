@@ -76,14 +76,14 @@ export default async function TimetablePage({ searchParams }: Props) {
           <div
             className="grid min-w-[840px]"
             style={{
-              gridTemplateColumns: `56px repeat(${TOTAL_DAYS}, 1fr)`,
-              gridTemplateRows: `auto repeat(${TOTAL_PERIODS}, minmax(36px, auto))`,
+              gridTemplateColumns: `72px repeat(${TOTAL_DAYS}, 1fr)`,
+              gridTemplateRows: `auto repeat(${TOTAL_PERIODS}, minmax(42px, auto))`,
             }}
           >
             {/* ===== Header Row ===== */}
             {/* Corner cell: "节次/时间" */}
             <div
-              className="sticky top-0 z-20 flex flex-col items-center justify-center border-b border-r border-border bg-muted px-1 py-1.5"
+              className="sticky top-0 z-20 flex flex-col items-center justify-center border-b border-r border-border/70 bg-muted px-1 py-1.5"
               style={{ gridColumn: `${PERIOD_LABEL_COL}`, gridRow: `${HEADER_ROW}` }}
             >
               <span className="text-[10px] font-medium text-muted-foreground">节次</span>
@@ -95,11 +95,11 @@ export default async function TimetablePage({ searchParams }: Props) {
               return (
                 <div
                   key={label}
-                  className={`sticky top-0 z-20 flex flex-col items-center justify-center border-b border-r border-border py-1.5 ${isToday ? "bg-blue-950/40" : "bg-muted"}`}
+                  className={`sticky top-0 z-20 flex flex-col items-center justify-center border-b border-r border-border/70 py-1.5 ${isToday ? "bg-primary/15" : "bg-muted"}`}
                   style={{ gridColumn: `${FIRST_DAY_COL + i}`, gridRow: `${HEADER_ROW}` }}
                 >
-                  <span className={`text-xs font-semibold ${isToday ? "text-primary" : "text-muted-foreground"}`}>{label}</span>
-                  <span className={`text-[10px] ${isToday ? "text-primary" : "text-muted-foreground"}`}>{dayDates[i]}</span>
+                  <span className={`text-xs font-semibold ${isToday ? "text-primary" : "text-foreground/80"}`}>{label}</span>
+                  <span className={`text-[10px] ${isToday ? "text-primary/90" : "text-muted-foreground"}`}>{dayDates[i]}</span>
                 </div>
               );
             })}
@@ -109,17 +109,16 @@ export default async function TimetablePage({ searchParams }: Props) {
               const period = i + 1;
               const time = PERIOD_TIMES[period] ?? "";
               const row = HEADER_ROW + 1 + i;
-              const isLunch = period === 5;
-              const isDinner = period === 10;
+              const isBreakBoundary = period === 6 || period === 11;
 
               return (
                 <div
                   key={`label-${period}`}
-                  className={`flex flex-col items-center justify-center border-b border-r text-center ${isLunch || isDinner ? "border-border" : "border-border"} bg-muted/70`}
+                  className={`flex flex-col items-center justify-center border-b border-r border-border/35 bg-muted/70 text-center ${isBreakBoundary ? "border-t-2 border-border/70" : ""}`}
                   style={{ gridColumn: `${PERIOD_LABEL_COL}`, gridRow: `${row}` }}
                 >
-                  <span className="text-[11px] font-medium text-muted-foreground">{period}</span>
-                  <span className="text-[9px] leading-tight text-muted-foreground">{time}</span>
+                  <span className="text-[11px] font-semibold text-foreground/80">{period}</span>
+                  <span className="text-[9px] leading-tight text-muted-foreground">{time.replace("~", " - ")}</span>
                 </div>
               );
             })}
@@ -142,22 +141,22 @@ export default async function TimetablePage({ searchParams }: Props) {
                     <Link
                       key={`${weekday}-${period}`}
                       href={`/courses/${block.id}`}
-                      className="group relative z-10 border-b border-r border-border p-0.5 transition-colors hover:z-20"
+                      className={`group relative z-10 border-b border-r border-border/35 p-1 transition-colors hover:z-20 ${period === 6 || period === 11 ? "border-t-2 border-border/70" : ""}`}
                       style={{
                         gridColumn: `${col}`,
                         gridRow: `${row} / span ${span}`,
                       }}
                     >
                       <div
-                        className="flex h-full flex-col rounded-md p-1.5 text-[11px] leading-tight"
+                        className="flex h-full min-h-0 flex-col rounded-lg p-2 text-[11px] leading-tight shadow-[0_8px_18px_rgba(0,0,0,0.16)] transition-colors group-hover:brightness-110"
                         style={{
-                          backgroundColor: `${block.color}14`,
+                          backgroundColor: `${block.color}26`,
                           borderLeft: `3px solid ${block.color}`,
                         }}
                       >
-                        <span className="truncate font-semibold text-zinc-800">{block.name}</span>
-                        {block.teacher && <span className="mt-0.5 truncate text-[10px] text-muted-foreground">{block.teacher}</span>}
-                        {block.classroom && <span className="truncate text-[10px] text-muted-foreground">{block.classroom}</span>}
+                        <span className="truncate font-semibold text-foreground">{block.name}</span>
+                        {block.teacher && <span className="mt-1 truncate text-[10px] text-foreground/70">{block.teacher}</span>}
+                        {block.classroom && <span className="truncate text-[10px] text-foreground/70">{block.classroom}</span>}
                       </div>
                     </Link>
                   );
@@ -171,7 +170,7 @@ export default async function TimetablePage({ searchParams }: Props) {
                 return (
                   <div
                     key={`${weekday}-${period}`}
-                    className="border-b border-r border-zinc-50"
+                    className={`border-b border-r border-border/35 ${period === 6 || period === 11 ? "border-t-2 border-border/70" : ""}`}
                     style={{ gridColumn: `${col}`, gridRow: `${row}` }}
                   />
                 );
